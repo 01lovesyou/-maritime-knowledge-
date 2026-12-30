@@ -37,7 +37,7 @@ function readerQuestions(){
  return `<div class="faqList">${selected.slice(0,5).map((c,i)=>`<details name="homeQuestions" ${i?'':'open'}><summary>${html(c.title)}${icon('down',19)}</summary><p>${html(c.summary)}</p><a class="ref" href="${path(c)}">查看依据与相关资料</a></details>`).join('')}</div>`
 }
 function miniNav(k){
- return `<nav class="pills" aria-label="更多海事服务">${[['guide','实用问答'],['answer/ask-sz-crew-pay','船员维权'],['answer/ask-sz-yacht-renew','游艇办证'],['tour','客船图解'],['help','水上遇险'],['weather','海区天气'],['warnings','航行通告'],['glossary','海事词典']].map(([p,n])=>`<a class="chip" aria-current="${p===k?'page':'false'}" href="#/${p}">${n}</a>`).join('')}</nav>`
+ return `<nav class="pills" aria-label="更多海事服务">${[['guide','实用问答'],['trip','客船出行'],['outings','休闲出海'],['answer/ask-sz-crew-pay','船员维权'],['answer/ask-sz-yacht-renew','游艇办证'],['tour','客船图解'],['help','水上遇险'],['weather','海区天气'],['warnings','航行通告'],['glossary','海事词典']].map(([p,n])=>`<a class="chip" aria-current="${p===k?'page':'false'}" href="#/${p}">${n}</a>`).join('')}</nav>`
 }
 function help(){
  frame('水上遇险求助','适用于中国大陆水域。本站不接收报警，也不会自动发送你的位置。',`<section class="rescue box"><div>${artIcon('buoy')}<div><b>全国水上遇险求救电话</b><strong>12395</strong></div></div><a href="tel:12395" class="primary">拨打 12395</a></section>
@@ -67,7 +67,7 @@ function publicIntro(){
 }
 function referenceBox(c){
  const judicial=c.kind==='ruling'
- return `<div class="box source">${c.sz?`<h3>查阅提示</h3>`:`<h3>资料来源</h3><p>${html(c.source)}</p>${ext(c.url,judicial?'查阅法院发布原文':'查阅参考资料','primary')}`}${sourceExtras(c)}<small>${judicial?'同一网页可能包含多案。请按案名查找，适用法律以裁判当时的规定为准。':c.kind==='term'?'这里用日常语言解释术语。涉及法律定义或技术指标，请核对所引文件。':c.group==='船员权益'?'涉及具体纠纷，请向服务窗口核实办理地点和所需材料。':c.group==='船舶办事'?'请选择对应事项及受理机关，提交材料以办事指南为准。':c.group==='海事执法'?'请按违法事项、发生时间和适用条件查阅原文。':'实际乘船请留意当地公告，并听从现场工作人员指挥。'}</small></div>`
+ return `<div class="box source">${c.sz?`<h3>查阅提示</h3>`:`<h3>资料来源</h3><p>${html(c.source)}</p>${ext(c.url,judicial?'查阅法院发布原文':'查阅参考资料','primary')}`}${sourceExtras(c)}<small>${judicial?'同一网页可能包含多案。请按案名查找，适用法律以裁判当时的规定为准。':c.kind==='term'?'这里用日常语言解释术语。涉及法律定义或技术指标，请核对所引文件。':c.id==='ask-passenger-feedback'?'咨询投诉由主管部门受理，本站不收集订单和联系方式。':c.group==='船员权益'?'涉及具体纠纷，请向服务窗口核实办理地点和所需材料。':c.group==='船舶办事'?'请选择对应事项及受理机关，提交材料以办事指南为准。':c.group==='海事执法'?'请按违法事项、发生时间和适用条件查阅原文。':'实际乘船请留意当地公告，并听从现场工作人员指挥。'}</small></div>`
 }
 function matching(c){
  const words=[...new Set([c.abbr,c.short,...c.tags].filter(t=>t&&t.length>1))];
@@ -158,7 +158,7 @@ function yachtNav(c){
 }
 
 function answerContent(c){
- return `${contactPanel(c)}<p class="definition">${html(c.summary)}</p>${ticketNav(c)}${pointsNav(c)}${editionLinks(c,0)}${(c.steps||[]).map(([h,t],i)=>`<h2>${html(h)}</h2><p>${html(t)}</p>${editionLinks(c,i+1)}`).join('')}${c.extra?ext(c.extra[1],html(c.extra[0]),'under'):''}${yachtNav(c)}`
+ return `${contactPanel(c)}<p class="definition">${html(c.summary)}</p>${readerBridge(c)}${ticketNav(c)}${pointsNav(c)}${editionLinks(c,0)}${(c.steps||[]).map(([h,t],i)=>`<h2>${html(h)}</h2><p>${html(t)}</p>${editionLinks(c,i+1)}`).join('')}${c.extra?ext(c.extra[1],html(c.extra[0]),'under'):''}${yachtNav(c)}`
 }
 function publicDetail(c){
  const judicial=c.kind==='ruling',question=c.kind==='answer',parent=judicial?'courts':question?'guide':'glossary'

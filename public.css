@@ -764,3 +764,159 @@ body:not(.night) .searchbar button:hover,.comparebar button.primary:hover{backgr
  body.night .rescue .primary,body.night .alarm b,body.night .rescue strong,body.night .services a:first-child small{color:#ffac91}
  body.night .rescue .primary{background:#ab3319;color:white}
 }
+
+/* Start from a reader's question. */
+@media screen and (min-width:761px){
+ .homeBody .readerShelf{display:block;margin:17px 0 0;border-bottom:1px solid var(--line)}
+ .readerShelf .audience{display:flex;gap:clamp(28px,4vw,64px);border-bottom:1px solid var(--line)}
+ .audience button{padding:0 1px;min-height:50px;font-weight:560;position:relative;font-size:1.04rem;color:var(--body)}
+ .audience button[aria-pressed=true],.audience button:hover,.topicRows a:hover{color:var(--teal)}
+ .audience button[aria-pressed=true]{font-weight:690}
+ .audience button[aria-pressed=true]:after{content:"";height:3px;position:absolute;inset:auto 0 -1px;border-radius:3px;background:var(--teal)}
+ .topicRows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 0}
+ .topicRows a{display:flex;align-items:center;gap:.6rem;justify-content:space-between;min-height:51px;padding:6px clamp(12px,1.8vw,32px);line-height:1.5;font-weight:520}
+ .topicRows a:first-child{padding-left:0}
+ .topicRows a:last-child{padding-right:0}
+ .topicRows a+a{border-left:1px solid var(--line)}
+ .topicRows svg{color:var(--teal);flex:none}
+}
+.guidedMatch,.tripHead,.tripHead nav,.tripHead nav a,.itinerary,.moreTrip,.moreRoutes,.moreRoutes a,.terminalLinks,.terminalLinks a,.tripBridge,.fieldLink a,.unknownRoute,.portList a,.stopList a{display:flex;align-items:center;gap:10px}
+.guidedMatch svg,.voyage svg,.tripBridge svg,.fieldLink svg{flex:none}
+.guidedMatch svg,.tripBridge svg:last-child,.portList svg:last-child,.stopList svg{margin-left:auto}
+.guidedMatch .tag{white-space:nowrap;flex:none}
+.guidedMatch.alarm{flex-wrap:nowrap}
+.guidedMatch.alarm span+span{margin:0;font-size:1rem;color:var(--ink)}
+.voyage{max-width:1016px}
+.tripHead{justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:26px}
+.tripHead h1{font-size:clamp(1.58rem,3vw,2.16rem);letter-spacing:.02em}
+.tripHead p{margin-top:5px;color:var(--body);font-size:.96rem}
+.tripHead nav{border:1px solid var(--line);padding:4px;background:var(--paper);border-radius:15px;gap:3px}
+.tripHead nav a{min-height:44px;justify-content:center;flex:1 0 auto;color:var(--body);font-weight:600;padding:0 26px;border-radius:11px}
+.tripHead a[aria-current]{background:var(--teal);color:var(--paper)}
+.tripGrid{display:grid;grid-template-columns:minmax(325px,4fr) minmax(0,6fr);align-items:start;gap:26px}
+.tripChoice,.tripAnswer,.tripHint{padding:clamp(22px,2.5vw,36px);background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.tripChoice{padding-bottom:12px}
+.tripChoice h2,.tripHint h2{font-size:1.18rem}
+.tripChoice h2:not(:first-child){margin-top:23px}
+.portList,.stopList{display:grid;gap:8px;margin-top:13px}
+.portList a,.stopList a{min-height:52px;padding:10px 15px;border:1px solid var(--line);border-radius:11px;color:var(--ink);line-height:1.5}
+.tripChoice a svg{color:var(--teal)}
+.tripChoice a[aria-current]{background:var(--soft);color:var(--teal);font-weight:650;border-color:var(--teal)}
+.unknownRoute,.moreTrip,.moreRoutes a{width:fit-content;color:var(--teal);min-height:46px;font-size:.95rem;font-weight:550}
+.unknownRoute{margin-top:6px}
+.tripHint{align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-color:transparent;background:linear-gradient(112deg,var(--soft),var(--paper))}
+.tripHint>svg{color:var(--teal);margin-bottom:18px}
+.tripHint p,.tripAnswer p{margin:9px 0 0;color:var(--body);line-height:1.8}
+.tripHint p{max-width:27em}
+.itinerary{padding-bottom:17px;border-bottom:1px dashed var(--line);font-weight:620;color:var(--teal);line-height:1.55}
+.tripAnswer h2{font-size:1.45rem;margin-top:24px}
+.tripAnswer p{color:var(--ink);font-size:1.0625rem}
+.tripAnswer .tripClue{font-size:.96rem;color:var(--body);background:var(--back);padding:13px 16px;border-radius:10px;margin-top:15px}
+.terminalLinks{flex-wrap:wrap;margin-top:20px;gap:9px}
+.terminalLinks a{min-height:48px;color:var(--teal);font-weight:615;border-radius:11px;padding:10px 16px;border:1px solid var(--line);justify-content:center;line-height:1.5}
+.terminalLinks .portCall{font-variant-numeric:tabular-nums}
+.terminalLinks .portPrimary{border-color:var(--teal);background:var(--teal);color:var(--paper)}
+.portPrimary:after{content:'↗';font-size:1.06em;font-weight:520}
+.moreTrip{margin-top:10px}
+.tripAnswer:has(.moreTrip){padding-bottom:14px}
+.pickAnother{display:none}
+.moreRoutes{margin:24px auto 0;gap:3px 24px;border-top:1px solid var(--line);flex-wrap:wrap;padding-top:10px}
+.moreRoutes a:last-child{margin-left:auto}
+.tripBridge,.fieldLink{padding:16px 18px;margin:20px 0;background:var(--soft);border-radius:12px}
+.tripBridge,.fieldLink a{color:var(--teal);font-size:1rem;font-weight:610}
+.text .fieldLink h2{font-size:1.15rem;margin:0 0 9px}
+.text .fieldLink p{font-size:1rem;margin:9px 0;color:var(--body)}
+.fieldLink a{min-height:44px}
+@media(hover:hover){
+ .portList a:hover,.stopList a:hover,.terminalLinks a:hover{border-color:var(--teal)}
+ .unknownRoute:hover,.moreRoutes a:hover,.moreTrip:hover,.fieldLink a:hover,.tripBridge:hover{text-decoration:underline;text-underline-offset:5px}
+ .terminalLinks .portPrimary:hover{filter:brightness(.94)}
+}
+@media screen and (max-width:920px){
+ .wrap.interior.voyage{max-width:650px;padding-top:21px}
+ .tripGrid{display:flex;flex-direction:column;align-items:stretch;gap:14px}
+ .tripHead{margin-bottom:16px;gap:13px}
+ .tripHead nav{width:100%;padding:3px}
+ .tripHead nav a{padding:0 10px}
+ .tripChoice,.tripAnswer,.tripHint{padding:19px 18px 9px;border-radius:15px}
+ .tripChoice h2,.tripHint h2{font-size:1.1rem}
+ .portList,.stopList{margin-top:10px;gap:7px}
+ .portList a,.stopList a{padding:11px 13px;min-height:48px}
+ .tripChoice h2:not(:first-child){margin-top:18px}
+ .tripHint{padding:17px 18px}
+ .tripHint svg{display:none}
+ .tripHint p{max-width:none;font-size:.965rem}
+ .tripGrid.hasResult .tripChoice{display:none}
+ .tripAnswer{padding-bottom:19px}
+ .tripAnswer:has(.moreTrip){padding-bottom:9px}
+ .itinerary{padding-bottom:13px;font-size:.96rem;gap:8px}
+ .tripAnswer h2{margin-top:16px;font-size:1.27rem}
+ .tripAnswer p{font-size:1.04rem;line-height:1.76}
+ .tripAnswer .tripClue{font-size:.95rem;padding:12px;line-height:1.7;margin-top:12px}
+ .terminalLinks{display:grid;grid-template-columns:1fr;margin-top:15px;gap:8px}
+ .terminalLinks a{font-size:.98rem;min-height:48px;padding:10px 9px;text-align:center}
+ .tripAnswer .moreTrip{margin:5px auto 0}
+ .pickAnother{display:inline-flex;align-items:center;justify-content:center;gap:9px;color:var(--teal);min-height:46px;font-weight:600;margin-top:-6px}
+ .moreRoutes{margin-top:12px;gap:0 18px;padding:4px 0 15px}
+ .moreRoutes a:last-child{margin-left:0}
+ .tripBridge,.fieldLink{padding:14px;margin:15px 0}
+}
+@media screen and (max-width:390px){.itinerary{font-size:.89rem}.tripAnswer,.tripChoice{padding-inline:15px}}
+@media screen and (prefers-reduced-motion:no-preference){
+ .tripAnswer,.stopList{animation:surface .22s ease-out both}
+ .tripChoice a{transition:color .16s,border-color .16s,background .16s}
+}
+@media print{
+ .tripGrid{display:block}
+ .tripGrid.hasResult .tripChoice,.moreRoutes,.pickAnother,.tripHead nav,.tripBridge{display:none}
+ .tripAnswer{padding:0;border:none;box-shadow:none}
+ .tripAnswer a[href^=http]:after{content:attr(href);display:block;overflow-wrap:anywhere;font-size:11px}
+ .tripAnswer a{display:block;color:#000;border:none;background:none}
+}
+
+.outing .tripHead{margin-bottom:21px}
+.switchTrip,.checkLinks,.checkLinks a,.reportTop span,.nearCase span,.readPair{display:flex;align-items:center;gap:7px}
+.switchTrip,.checkLinks a,.nearCase span,.readPair{color:var(--teal);font-weight:600;min-height:44px}
+.outingColumns{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:26px;align-items:start}
+.beforeTrip,.pairReports{border-radius:17px;background:var(--paper);border:1px solid var(--line);overflow:hidden}
+.beforeTrip{padding:0 clamp(20px,2vw,32px)}
+.pointToCheck{display:flex;gap:14px;padding:24px 0 12px;position:relative}
+.pointToCheck+div{border-top:1px solid var(--line)}
+.pointToCheck>span{border-radius:50%;background:var(--soft);color:var(--teal);display:grid;place-items:center;flex:none;height:32px;width:32px;font-weight:670;font-variant-numeric:tabular-nums}
+.pointToCheck h2,.reportTop h2{font-size:1.23rem;line-height:1.55}
+.pointToCheck p,.nearCase p{line-height:1.78;margin-top:8px;color:var(--body)}
+.checkLinks{flex-wrap:wrap;gap:0 18px;margin-top:4px}
+.checkLinks a,.nearCase span{font-size:.94rem;gap:3px}
+.reportTop{padding:22px 24px;color:#fff;background:linear-gradient(90deg,#062e44 12%,transparent 92%),repeating-radial-gradient(ellipse at 124% 160%,transparent 0 14px,#57dad129 15px 16px,transparent 17px 25px),linear-gradient(125deg,#062e44,#005856)}
+.reportTop span{font-size:.86rem;font-weight:530;color:#a2efe5}
+.reportTop h2{margin:10px 0 5px}
+.reportTop p{color:#e1f4f4;font-size:.93rem}
+.nearCase{display:block;margin:0 23px;padding:17px 0 5px;border-bottom:1px solid var(--line)}
+.nearCase time{font-size:.9rem;font-weight:600;letter-spacing:.06em;color:var(--muted);font-variant-numeric:tabular-nums}
+.nearCase h3{font-size:1.11rem;margin-top:6px}
+.nearCase p{font-size:.97rem;margin-top:5px}
+.readPair{margin:12px 21px 0;justify-content:center;border-radius:10px;background:var(--soft);text-align:center;padding:9px}
+.caseNote{color:var(--muted);font-size:.89rem;margin:13px 22px 19px}
+@media(hover:hover){.checkLinks a:hover,.nearCase:hover h3,.switchTrip:hover,.readPair:hover{text-decoration:underline;text-underline-offset:4px}}
+@media screen and (max-width:920px){
+ .outing .tripHead{gap:2px;margin-bottom:10px}
+ .outingColumns{grid-template-columns:1fr;gap:20px}
+ .beforeTrip{padding:0 17px}
+ .pointToCheck{gap:10px;padding:18px 0 8px}
+ .pointToCheck>span{height:26px;width:26px;font-size:.95rem}
+ .pointToCheck h2{font-size:1.13rem}
+ .pointToCheck p{margin-top:7px}
+ .checkLinks{gap:0 12px}
+ .checkLinks a{font-size:.92rem}
+ .reportTop{padding:19px}
+ .readPair,.caseNote,.nearCase{margin-inline:17px}
+}
+@media screen and (max-width:370px){
+ .pointToCheck{display:block}
+ .pointToCheck>span{float:left;margin:0 9px 0 0}
+ .outing .tripHead h1{font-size:1.4rem}
+ .checkLinks{gap:0 8px}
+ .checkLinks a{font-size:.87rem}
+}
+@media print{.outingColumns{display:block}.reportTop{background:none;color:#111}.reportTop span,.reportTop p{color:#111}.pointToCheck,.nearCase{break-inside:avoid}.readPair,.switchTrip{display:none}}
+

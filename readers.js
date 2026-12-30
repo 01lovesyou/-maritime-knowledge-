@@ -76,6 +76,11 @@ const readerData={
     "sz-east",
     "sz-safety",
     "sz-leisure-operation"
+   ],
+   "relatedIds": [
+    "ask-sz-type",
+    "ask-sz-fishing",
+    "sz-shunda-2024"
    ]
   },
   {
@@ -100,7 +105,9 @@ const readerData={
     "sz-safety"
    ],
    "relatedIds": [
-    "ask-yacht-type"
+    "ask-sz-capacity",
+    "ask-yacht-type",
+    "ask-sz-fishing"
    ]
   },
   {
@@ -123,6 +130,12 @@ const readerData={
    "scope": "深圳海域出行提示",
    "laws": [
     "sz-safety"
+   ],
+   "relatedIds": [
+    "ask-sz-boarding",
+    "ask-sz-type",
+    "sz-shunda-2024",
+    "sz-dashuikeng-2023"
    ]
   },
   {
@@ -177,6 +190,10 @@ const readerData={
     "sz-east",
     "sz-safety",
     "sz-leisure-operation"
+   ],
+   "relatedIds": [
+    "ask-sz-type",
+    "sz-dashuikeng-2023"
    ]
   },
   {
@@ -377,7 +394,10 @@ const readerData={
     "sz-leisure-operation"
    ],
    "relatedIds": [
-    "ask-yacht-type"
+    "ask-yacht-type",
+    "ask-sz-weather",
+    "ask-shekou-sailing",
+    "ask-airport-sailing"
    ]
   },
   {
@@ -564,6 +584,10 @@ const readerData={
    ],
    "steps": [
     [
+     "先把默认目的地改对",
+     "在蛇口邮轮母港“船票预订”页选择出发港、到达港和日期。到澳门要分清外港和氹仔，到香港要分清上环和机场。订单、临时通知和承运人确认有助于核实具体班次。"
+    ],
+    [
      "天气预警与停航公告怎么区分",
      "恶劣天气、海况对海上交通安全有较大影响时，海事管理机构会视情采取停航、限速等交通管制措施并公告。查具体船班时，还要核对码头或承运人的通知。"
     ]
@@ -577,11 +601,14 @@ const readerData={
     "https://www.sz.msa.gov.cn/u/cms/portal_wai/202411/1731312744115.pdf#page=15"
    ],
    "relatedIds": [
-    "ask-storm",
+    "ask-ticket-change",
     "ask-shekou-child",
-    "ask-shekou-bags",
-    "ask-boarding-id",
-    "ask-airport-sailing"
+    "ask-shekou-crossing",
+    "ask-storm"
+   ],
+   "extra": [
+    "蛇口邮轮母港 · 选出发港、到达港和日期查客票",
+    "https://www.cmskchp.com/transport"
    ]
   },
   {
@@ -602,14 +629,29 @@ const readerData={
    "url": "https://www.szairport.com/szairport/kechuan/zlm_tt.shtml",
    "source": "深圳宝安国际机场 · 客船（澳门航线）",
    "extra": [
-    "深圳宝安国际机场 · 桂山岛、东澳岛船班及购票提示",
+    "深圳机场 · 珠海页切换至“客船”",
     "https://www.szairport.com/szairport/lwgdgd/202507/c4b86c4d1d8c488aa855b771b5480be9.shtml"
    ],
    "scope": "深圳机场码头往返澳门氹仔、桂山岛或东澳岛。此处不显示实时班次。",
    "relatedIds": [
-    "ask-airport-child",
     "ask-airport-macao",
-    "ask-shekou-sailing"
+    "ask-airport-child",
+    "ask-ticket-change",
+    "ask-storm"
+   ],
+   "steps": [
+    [
+     "去澳门氹仔",
+     "在机场官网“客船”页核对去程或返程。表中带星号的时刻另有开行日期限制，出发前再查当班动态。"
+    ],
+    [
+     "去珠海海岛",
+     "打开机场官网“珠海”页，点击“长途客运巴士”旁的“客船”，再找桂山岛或东澳岛航线。留意表格下方按星期和法定节假日列出的备注。"
+    ],
+    [
+     "去九洲港或横琴",
+     "同一页面另列这两条航线的停航通知，不要拿海岛船班代替。请向码头确认是否已有复航或调整公告。"
+    ]
    ]
   },
   {
@@ -790,8 +832,8 @@ const readerData={
    "scope": "深圳蛇口邮轮母港国内客运航线。票务页未注明发布日期，购票前请再核对当班规则。",
    "steps": [
     [
-     "带婴儿去哪里办",
-     "码头特别提示，1 周岁及以下的孩子，到蛇口邮轮母港二楼票务中心实名办理免费儿童票。每名成人最多可购两张免费儿童票。"
+     "在哪里办免费票",
+     "按蛇口邮轮母港国内航线购票须知，可在网上购票时添加免费儿童票。去母港二楼柜台现场申领时，要看当班剩余客位。每名成人最多可申领两张，超出部分需购买儿童票。"
     ],
     [
      "刚满 6 岁，为什么还要问柜台",
@@ -818,8 +860,8 @@ const readerData={
   },
   {
    "id": "ask-shekou-crossing",
-   "question": "蛇口去香港、澳门，婴儿要买船票吗？",
-   "answer": "要给婴儿办票。按蛇口邮轮母港的香港、澳门航线购票须知，未满 1 周岁可办免费儿童票，满 1 周岁未满 6 周岁买儿童票，满 6 周岁买全价票。",
+   "question": "蛇口去香港或澳门，婴儿办票要分哪条航线？",
+   "answer": "要办票。从蛇口去香港上环、澳门氹仔或外港，未满 1 周岁可办免费儿童票，满 1 周岁未满 6 周岁买儿童票，满 6 周岁买全价票。香港国际机场线另有转机要求。",
    "group": "乘船出行",
    "tags": [
     "深圳",
@@ -835,15 +877,15 @@ const readerData={
    ],
    "url": "https://www.cmskchp.com/common?code=CCXZ",
    "source": "招商蛇口邮轮母港 · 购票须知（香港航线、澳门航线）",
-   "scope": "从蛇口出发的港澳客运。香港国际机场线另有中转要求。票务页未注明发布日期，出行前请核对所选航线。",
+   "scope": "仅指蛇口出发前往香港上环、澳门氹仔或外港的普通客运航线。香港国际机场线另有中转要求。",
    "steps": [
     [
-     "香港市区和澳门",
-     "香港航线每名成人限带一名免费婴儿。澳门栏目未说明每名成人的免费名额，带多名婴儿时可先向渡轮客服 0755-26691213 确认。"
+     "去香港上环或澳门氹仔、外港",
+     "在母港乘船须知里选“香港航线”或“澳门航线”。上述航线每名成人每次可订一张免费儿童票，超过一名的婴儿要另买儿童票。去香港国际机场转机请另查机场线。"
     ],
     [
      "去香港国际机场转机",
-     "机场线每名成人最多办一张未满 1 周岁儿童的免费票，超出部分需买儿童票。免费婴儿也要实名购票，登记信息须与实际出境证件一致。请另查机场线的转机资格和办理时间。"
+     "机场线旅客须实名购票，免费婴儿也要办票。购票时请核对出境证件，并到柜台办理登船手续。转机资格、免费名额和办理时间请查看机场线专门说明。"
     ]
    ],
    "relatedIds": [
@@ -878,9 +920,13 @@ const readerData={
     "半价"
    ],
    "url": "https://www.szairport.com/szairport/lwgdgd/202507/c4b86c4d1d8c488aa855b771b5480be9.shtml",
-   "source": "深圳宝安国际机场 · 珠海方向两条海岛航线票价表注 2、3",
+   "source": "深圳宝安国际机场 · 珠海页选“客船”，查海岛航线票价表注 2、3",
    "scope": "仅限深圳机场码头往返珠海桂山岛、东澳岛。票价表自 2026 年 1 月 1 日起实施。",
    "steps": [
+    [
+     "票价表在哪里",
+     "打开深圳机场的珠海方向页面。先切换到“客船”，再找所选海岛的票价表和表格下方的说明。"
+    ],
     [
      "一位家长带三个孩子",
      "每名成人最多带两名持免费票的孩子。三个孩子都符合条件时，其中两人可办免费票，第三人买半价票。需要单独占座的孩子按国内优待规定买半价票。"
@@ -2035,6 +2081,88 @@ const readerData={
    "extra": [
     "2015 年版第十五条 · 深圳海事局收录",
     "https://www.sz.msa.gov.cn/u/cms/portal_wai/old/InfoWF/130924608136072106.pdf#page=5"
+   ]
+  },
+  {
+   "id": "ask-passenger-feedback",
+   "question": "在深圳坐客船，想反映服务问题，向哪里咨询？",
+   "answer": "可以先联系码头或承运人。需要向交通运输部门反映时，可拨深圳市交通运输局公布的咨询投诉电话 0755-12345（12328），请工作人员确认由哪个单位处理。",
+   "group": "乘船出行",
+   "tags": [
+    "深圳",
+    "客船",
+    "旅客",
+    "服务投诉",
+    "客运投诉",
+    "码头服务",
+    "投诉电话",
+    "12328",
+    "12345"
+   ],
+   "source": "深圳市交通运输局 · 咨询投诉",
+   "url": "https://jtys.sz.gov.cn/hdjl/zxzx/",
+   "scope": "深圳客运服务咨询。水上遇险请立即求救，本站不代为转交投诉。",
+   "backup": [
+    "深圳市交通运输局 · 联系我们",
+    "https://jtys.sz.gov.cn/ydmh/fwrx_191447/content/post_7838839.html"
+   ],
+   "steps": [
+    [
+     "反映前可以准备什么",
+     "记下日期、出发码头、目的地、班次和问题经过，说明希望得到什么帮助。通过受理部门的正式渠道按需提供订单信息，不要在公开页面贴出证件或船票。"
+    ],
+    [
+     "船员欠薪怎么处理",
+     "如果你是船员，问题涉及劳动报酬，请看下方的深圳船员权益咨询。"
+    ]
+   ],
+   "relatedIds": [
+    "ask-sz-crew-pay",
+    "ask-shekou-sailing",
+    "ask-airport-sailing"
+   ]
+  },
+  {
+   "id": "ask-ticket-change",
+   "question": "从深圳坐船，停航退票和自己改行程一样吗？",
+   "answer": "先看是谁取消了船班。已收到停航通知，请保留通知和订单，核对承运人列出的退票条件和期限。自己改变行程时，再按购票渠道、是否取了纸票和距开航还有多久查退改规则。",
+   "group": "乘船出行",
+   "tags": [
+    "深圳",
+    "客运",
+    "船票",
+    "退款",
+    "改签",
+    "退票",
+    "停航通知",
+    "蛇口",
+    "第三方售票"
+   ],
+   "source": "蛇口邮轮母港 · 乘船须知中各航线的改签与退票服务",
+   "url": "https://www.cmskchp.com/common?code=CCXZ",
+   "scope": "下列退改示例仅适用于蛇口往返珠海九洲、横琴及母港须知所列海岛的客船。其他航线以各自的票务条款为准。",
+   "steps": [
+    [
+     "如果是蛇口往返珠海的客船",
+     "打开母港乘船须知，选择“国内航线”，找到“改签与退票服务”。因恶劣天气等不可抗力或承运人责任变更、取消航班的，须知另有免费退票条款。自行改签则需区分官方与第三方渠道。"
+    ],
+    [
+     "在其他平台买了票",
+     "上述航线的第三方订单自行改期时，母港目前不提供直接改签服务。退票请联系原售票渠道，遇到停航时先核对相应条款。"
+    ],
+    [
+     "如果是其他航线",
+     "蛇口港澳客船请在母港须知中切换航线。深圳机场码头可拨 0755-23456789 咨询，不能照搬蛇口的办理时间和费用。"
+    ]
+   ],
+   "backup": [
+    "深圳机场官网 · 客船与码头咨询",
+    "https://www.szairport.com/szairport/kechuan/zlm_tt.shtml"
+   ],
+   "relatedIds": [
+    "ask-shekou-sailing",
+    "ask-airport-sailing",
+    "ask-passenger-feedback"
    ]
   }
  ],

@@ -39,7 +39,7 @@ const tempMemory=new Map();function getLocal(k,d){if(tempMemory.has(k))return te
 function putLocal(k,v){try{localStorage.setItem('atlas-'+k,JSON.stringify(v));tempMemory.delete(k)}catch{tempMemory.set(k,v);toast('浏览器未允许储存，记录仅在本次访问中有效')}}
 const main=$('main'),dialog=$('#dialog'),mast=$('#mast');
 const nav={home:'首页',shenzhen:'深圳专题',guide:'实用问答',laws:'法律法规',cases:'事故复盘',courts:'海事裁判',glossary:'海事词典',learn:'安全课堂'};
-const titles={...nav,help:'水上遇险求助',weather:'海区天气',warnings:'航行通告',tour:'乘船安全图解',risk:'风险指南',stats:'数据分析',sim:'两船相遇演示',search:'全站检索',saved:'我的收藏',about:'关于知识库',compare:'案例对比',history:'阅读记录',notes:'研读笔记',offline:'离线阅读'};
+const titles={...nav,trip:'客船出行',outings:'休闲出海',help:'水上遇险求助',weather:'海区天气',warnings:'航行通告',tour:'乘船安全图解',risk:'风险指南',stats:'数据分析',sim:'两船相遇演示',search:'全站检索',saved:'我的收藏',about:'关于知识库',compare:'案例对比',history:'阅读记录',notes:'研读笔记',offline:'离线阅读'};
 const guides=readerData.qa.map(c=>({...c,kind:'answer',title:c.question,summary:c.answer,category:c.group}));
 const courts=readerData.courts.map(c=>({...c,kind:'ruling',summary:c.facts}));
 const terms=readerData.terms.map(({name,abbr,...c})=>({...c,abbr,kind:'term',short:name,title:name+(abbr?'（'+abbr+'）':''),summary:c.definition,category:abbr?'中英对照':'中文术语'}))
@@ -63,26 +63,208 @@ const visits=new Map()
 let currentVisit, returnPosition, visitNumber=0, audience=0, scrollJob=0
 const mobileReady=typeof document.createElement==='function'&&typeof window.matchMedia==='function'
 const compact=mobileReady&&window.matchMedia('(max-width: 920px)')
+
+// Distinguish a sailing enquiry, a fare question, a recreational trip and an incident search.
+// The route names are coverage of this guide, never an assertion of current service.
+const terminals=[
+ {id:'shekou',label:'蛇口邮轮母港',phone:'0755-26691213',source:'ask-shekou-sailing',
+  stops:[
+   ['macau','澳门氹仔、外港','ask-shekou-crossing'],
+   ['hk','香港上环','ask-shekou-crossing'],
+   ['hkair','香港国际机场','ask-shekou-crossing'],
+   ['zhuhai','珠海九洲港、横琴','ask-shekou-child'],
+   ['islands','桂山岛、东澳岛、外伶仃岛','ask-shekou-child']]},
+ {id:'airport',label:'深圳机场码头',phone:'0755-23456789',source:'ask-airport-sailing',
+  stops:[
+   ['macau','澳门氹仔','ask-airport-macao'],
+   ['islands','桂山岛、东澳岛','ask-airport-child'],
+   ['zhuhai','九洲港、横琴',null]]}
+]
+const tripsKey=(from='',to='',task='sail')=>{
+ const qs=new URLSearchParams()
+ if(task==='child')qs.set('task','child')
+ if(from)qs.set('from',from)
+ if(to)qs.set('to',to)
+ return '#/trip'+(qs.toString()?'?'+qs:'')
+}
+function tripCardInfo(t){
+ const sk=/蛇口/.test(t),air=/深圳(?:宝安国际|宝安)?机场|宝安机场|福永|机场客运码头|机场码头/.test(t.replace(/香港(?:国际)?机场(?:客运)?码头/g,''))
+ const hkair=/香港(?:国际)?机场|海天/.test(t)
+ const origin=sk&&air?'':sk?'shekou':air?'airport':''
+ const loc=/澳门|氹仔|澳門|外港/.test(t)?'macau':hkair?'hkair':/香港|上环/.test(t)?'hk':/东澳|桂山|外伶仃/.test(t)?'islands':/九[洲州]港|横琴/.test(t)?'zhuhai':''
+ const dest=loc==='hk'&&sk&&!/上环/.test(t)?'':loc==='macau'&&air&&/外港/.test(t)?'other':loc
+ const known=terminals.find(p=>p.id===origin)
+ const stop=known?.stops.find(s=>s[0]===dest)
+ const outside=!!(known&&dest&&!stop||air&&/外伶仃/.test(t))||/中山|万山岛|海陵岛|琼州|武汉|海口|北海|涠洲|湛江|厦门|鼓浪屿|大连|上海|海南|山东|舟山|珠海机场|广州|中港城/.test(t)
+ const reverse=/(?:香港|澳门|氹仔|珠海|九洲港|横琴|桂山岛|东澳岛).{0,5}(?:回|去|到|至|往)(?:深圳|蛇口|福永|宝安|澳门|香港)|返程|回程/.test(t)
+ if(/琼州|武汉|海口|北海|涠洲|湛江|厦门|鼓浪屿|大连|上海|海南|山东|舟山/.test(t))return
+ if(/^(?:在|来)?深圳(?:坐船|乘船|坐客船)[?]?$/.test(t))return {general:true}
+ if(!/(?:去|往|到)(?:澳门|氹仔|香港|珠海).{0,5}(?:小孩|儿童|宝宝|婴儿|孩子)|深圳.{0,4}(?:儿童|孩子|小孩|婴儿|小童|宝宝)|深圳.{0,5}(?:澳门|香港|珠海|东澳|桂山|氹仔)|坐船|乘船|客运船|船班|班船|船期|客船|船票|客轮|渡轮|码头|轮渡|停航|航线|船开|开船|蛇口|福永|儿童票|小孩.{0,3}票|(?:深圳|宝安)机场.{0,5}(?:澳门|香港|珠海|东澳|桂山|氹仔)|出海|海钓/.test(t))return
+ if(/事故|调查报告|判决|船员|海员|劳务|工资|欠薪|第.{0,5}条|条例|办法|公约|规定|通告|警告|危[险化]|申报|游艇|避碰|救生衣|丢失|遗失|补票|丢了|身份证|护照|宠物|行李|充电宝|退票|退钱|退款|船票改签|船票报销/.test(t))return
+ if(/投诉|反映服务|服务质量|举报客运/.test(t)&&!/船上投诉|海钓|举报违法/.test(t))return {feedback:true}
+ if(/海钓|观光|休闲船|约船|拼船|包船/.test(t)&&/出发前|能不能出海|能出海吗|注意什么|安全吗|要问什么|怎么确认|准备什么/.test(t)&&!/夜|晚|风|雾|距离|几人|超载|航区|禁航|法律|事故|报告/.test(t))return {leisure:true}
+ if(/休闲|约船|包船|观光|拼船|海钓|垂钓|渔船|快艇|夜游|帆船|码头作业|集装箱/.test(t))return
+ const ticket=/儿童|孩[子童]|小孩|小朋友|婴[儿幼]|宝宝|小童|娃|免票|几岁|[0-9一二三四五六七八九十]岁|身高/.test(t)&&/票|要钱|花钱|免费|半价|收费|付钱/.test(t)
+ const departure=/班次|客轮.{0,4}开|开船|船开|船还开|能开|船[走有]|船还走|船还发|船班|班船|船期|停船|停航|复航|开航|船票|船时刻|时刻表|开不开|有船|还有没有船|怎么坐船|几[点时]开|船.{0,3}取消|从哪买票|船.{0,4}到[澳香珠]|(?:去|到|往|至)(?:澳门|香港|珠海|东澳|桂山|氹仔)|查航班/.test(t)
+ if(!ticket&&!departure){
+    if(/(?:澳门|香港|氹仔|珠海|东澳|桂山).{0,5}(?:回|去|到|至|往)(?:蛇口|深圳|福永|机场码头)/.test(t))return {task:'sail',from:'',to:'other',uncertain:true}
+    if(/^(?:深圳)?(?:明天|今天|后天|现在|周末)?(?:能不能|可以|能|还能|适合|可不可以)出海[吗呢?？!！]*$/.test(t))return {general:true}
+    return
+ }
+ if(/停航|复航/.test(t)&&!/深圳|码头|蛇口|福永|客船|坐船|乘船|航线|客轮|船票|渡轮|船班|班船/.test(t))return
+ if(!origin&&!/深圳|机场|澳门|香港|珠海|客船|坐船|乘船|班船|船班|轮渡|船票|码头|渡船|儿童票|船期/.test(t))return
+ return {task:ticket?'child':'sail',from:origin,to:outside||reverse?'other':stop?.[0]||(!origin&&loc==='macau'&&!/外港/.test(t)?'macau':''),uncertain:outside||reverse,stop}
+}
+function readerIntent(q){
+ const t=clean(q)
+ if(!t||urgentQuery(t)||/海事法院|案号|投诉船员/.test(t))return
+ // Generic transport phrases need a maritime context before they can imply any voyage.
+ if(/高铁|动车|火车|地铁|飞机票|公交|机票|巴士|长途汽车/.test(t)&&/小孩|儿童|免费|免票|退票|停航|船票/.test(t)&&!/客船|船班|轮渡|船票|乘船|坐船|码头|客轮|渡轮/.test(t))return {ids:[]}
+ if(/^(?:深圳)?(?:宝安)?(?:国际)?机场(?:的)?(?:儿童|小孩|婴儿)(?:票|免票|要买票)|^火车票/.test(t)&&!/船|码头|港口/.test(t))return {ids:[]}
+ if(!/条例|办法|第.+条|规定|案例|事故|法院|律师|判决|法典/.test(t)){
+   if(/退票|退款|改签|退钱|退船票/.test(t)&&/蛇口|福永|深圳机场码头|船票|乘船|坐船|客船|渡轮|船班/.test(t)&&!/上海|湛江|琼州|厦门|武汉|海口|海南|舟山|北海|山东|大连/.test(t))return {ids:['ask-ticket-change','ask-passenger-feedback']}
+   if(/非法载客|违规载客|超载/.test(t)&&/举报|投诉|向谁反映/.test(t)&&!/货车|巴士|出租车|汽车/.test(t))return {ids:['ask-passenger-feedback','ask-sz-boarding','ask-sz-capacity']}
+   if(/深圳东部|大鹏|休闲船|海钓/.test(t)&&/多少级风|几级风|起雾|雾大|能见度|刮风/.test(t)&&!/蛇口|机场码头|轮渡|班船|客船/.test(t))return {ids:['ask-sz-weather','sz-east'],href:'#/outings',general:true,label:'休闲船出海前核对航区和天气'}
+   if(/^(?:明天|今天|后天|现在|周末)?(?:有|刮|遇到)?台风(?:还)?(?:能不能|能|可以|适合)出海[吗呢?]*$/.test(t))return {general:true,ids:['ask-sz-weather','ask-shekou-sailing','ask-airport-sailing'],href:'#/answer/ask-sz-type',label:'先区分客运班轮与休闲船，再查限制'}
+ }
+
+ // A source facet must never substitute foreign or unrelated incidents for local reports.
+ if(/^(?:查询|查找|查看|查|有没有)?深圳(?:海事局?|海事局发布的|海事局发布|市|辖区|水域|港)?(?:水上交通|海上交通|水上|海上|海事|船舶)?(?:碰撞|相撞|倾覆|翻扣|火灾爆炸|火灾|人员伤亡|沉没|风灾)?(?:事故|案例|事故案例|典型案例|事故复盘|事故调查报告|事故报告|调查报告)(?:有哪些|在哪看|有哪些[？?])?[？?]?$/.test(t)){
+    const type=/碰撞|相撞/.test(t)?'碰撞':/倾覆|翻扣/.test(t)?'倾覆':/火灾/.test(t)?'火灾爆炸':['人员伤亡','沉没','风灾'].find(v=>t.includes(v))
+    const all=cases.filter(c=>c.sz&&(!type||c.type===type)).sort((a,b)=>b.date.localeCompare(a.date))
+    return {reports:true,ids:all.map(c=>c.id),href:'#/cases?sz=1'+(type?'&f='+encodeURIComponent(type):''),label:`深圳海事局${type||'事故'}调查报告（本站收录 ${all.length} 起）`}
+ }
+ const a=tripCardInfo(t)
+ if(!a)return
+ if(a.feedback)return {ids:['ask-passenger-feedback'],feedback:true}
+ if(a.leisure)return {general:true,ids:['ask-sz-fishing','ask-sz-weather','ask-sz-boarding'],href:'#/outings',label:'约船出海前，问清三件事'}
+ if(a.general)return {general:true,ids:['ask-sz-weather','ask-shekou-sailing','ask-airport-sailing'],href:'#/answer/ask-sz-type',label:'先分清是客运班轮还是休闲船'}
+ const terminal=terminals.find(p=>p.id===a.from)
+ const label=a.uncertain?'此行程未收录，查看核实方式':!a.from?a.to==='macau'?'去澳门，先选出发码头':'先选出发码头':a.to?terminal.label+'到'+a.stop[1]:terminal.label+'出发，选择目的地'
+ const ids=a.uncertain?[]:a.to==='zhuhai'&&a.from==='airport'?['ask-airport-sailing']:a.task==='child'?(a.stop?[a.stop[2]]:undefined):
+   terminal?[terminal.source]:['ask-shekou-sailing','ask-airport-sailing']
+ return {...a,ids,label,href:tripsKey(a.from,a.to,a.task)}
+}
+function intentLink(info,wide){
+ const tag=info.reports?'查报告':info.general?'出海前':info.task==='child'?'儿童票':'查船班'
+ return `<a class="${wide?'alarm serviceHit':'match'} guidedMatch" href="${html(info.href)}"><span class="tag">${tag}</span><span>${html(info.label)}</span>${icon('next',17)}</a>`
+}
+function servicePhone(number,title){
+ return `<a class="portCall" href="tel:${number.replace(/[^0-9]/g,'')}">${title} ${number}</a>`
+}
+function sailingResult(port,stop,task,unknown){
+ const shekou=port?.id==='shekou'
+ const source=port&&lookup(port.source)
+ const contact=port&&!unknown?servicePhone(port.phone,shekou?'蛇口渡轮客服':'机场码头咨询'):''
+ const ride=!unknown&&stop&&stop[2]?lookup(stop[2]):null
+ const special=stop?.[0]==='hkair'
+ const island=!shekou&&stop?.[0]==='islands'
+ const domestic=shekou&&['zhuhai','islands'].includes(stop?.[0])
+ const suspended=!shekou&&stop?.[0]==='zhuhai'
+ let title,copy,info='',sources='',link=''
+ if(unknown){
+   title='这段行程尚未核实'
+   copy='先核对订单上的出发港、到达港和承运人，再向售票方查当日安排。返程请查实际出发港的通知。'
+   info='此处只整理了部分从深圳出发的客运航线。未收录的行程不能根据其他航线判断开航或票价。'
+   sources=`<a href="#/answer/ask-passenger-feedback">深圳客运服务咨询与投诉</a>`
+ }else if(suspended){
+   title='先确认有没有复航'
+   copy='深圳机场官网列出两则停航通知，九洲港线自 2024 年 8 月 5 日起，横琴线自 2026 年 4 月 11 日起。请向机场码头核实最新安排。'
+   info='打开官网，切换至“客船”，向下找“珠海九洲港航线”或“珠海横琴（长隆）航线”。两条海岛航线的时刻和票价不适用。'
+   sources=ext(source.extra[1],'查看机场官网停航通知','portPrimary')
+ }else if(task==='child'){
+   title=special?'转机先核对机场线要求':domestic?'先核对免费票的年龄和身高条件':island?'带孩子到柜台办票':'婴儿也要办理船票'
+   copy=special?'去香港国际机场转机，免费乘船的婴儿也须实名购票。购票信息须与实际出境证件一致。请在预订前查看机场线的转机条件和登船手续。':ride.answer.replace(/^要办票。/,'').replace('香港国际机场线另有转机要求。','')
+   info=special?'请按机场线查转机资格和办理时间，香港上环的购票条件不能直接套用。':island?'在机场官网“珠海”页，切换到“客船”，看对应岛屿的票价表下方注 2、3。':domestic?'可在线添加免费儿童票，每位成人最多两张。两份原文对年龄和身高界限的表述有差异，临界情况请先问码头。':shekou?'在母港乘船须知选择对应航线。每名成人每次限订一张免费儿童票。':'机场官网票价表只列儿童经济位，豪华位和贵宾厢无儿童票。'
+   sources=ext(special?ride.extra[1]:ride.url,special?'查香港机场线出行提醒':shekou?'查母港乘船须知':'查机场官网票价表','portPrimary')
+   if(domestic)sources+=ext(ride.backup[1],'交通运输部优待规定')
+   link=`<a class="moreTrip" href="${path(ride)}">${special?'对照香港机场线与上环线的要求':'阅读完整问答与依据'} ${icon('next',16)}</a>`
+ }else{
+   title='如何核实当日船班'
+   copy=shekou?'在“招商蛇口邮轮母港”公众号购票页或母港官网，选择出发港、到达港和乘船日期。已有船票，请再对照订单和当班通知。':island?'打开深圳机场官网“珠海”页，先点“长途客运巴士”旁的“客船”，再选择岛屿。时刻表下方有按星期和节假日区分的备注。':'在深圳机场官网查看“深圳机场码头出发”一列，并核对带星号班次的开行日期。临行前在“深圳机场客运码头”公众号核实当日动态。'
+   info=shekou?(special?'香港国际机场线另有转机条件，请同时看机场线出行提醒。':stop[0]==='macau'?'澳门有氹仔和外港两个到达码头，请按船票选对。':stop[0]==='hk'?'上环与香港国际机场对应不同的航线。':'请按所选日期核对目的港。'):(island?'临行前再到“深圳机场客运码头”公众号查船班动态。':'请核对船票上的目的港。如果是澳门外港，不能套用这张时刻表。')
+   sources=ext(shekou?source.extra[1]:island?source.extra[1]:source.url,shekou?'去蛇口母港查船班':island?'去机场官网，选“客船”':'查机场官网船班表','portPrimary')
+   if(special)sources+=ext(ride.extra[1],'香港机场线出行提醒')
+   link=`<a class="moreTrip" href="${path(source)}">查看码头查询说明与来源 ${icon('next',16)}</a>`
+ }
+ return `<article class="tripAnswer" aria-labelledby="tripHeading"><div class="itinerary">${icon('ship',21)}${unknown?'其他行程':port.label+'　→　'+stop[1]}</div>
+ <h2 id="tripHeading">${title}</h2><p>${html(copy)}</p><p class="tripClue">${html(info)}</p>
+ <div class="terminalLinks">${sources}${contact}</div>${link}</article>`
+}
+function tripPage(){
+ const task=params.get('task')==='child'?'child':'sail'
+ const port=terminals.find(p=>p.id===params.get('from'))
+ const to=params.get('to')
+ const stop=port?.stops.find(s=>s[0]===to)
+ const pending=!port&&to==='macau'&&!params.has('from')
+ const other=!!(to&&!stop&&!pending||params.has('from')&&!port)
+ const tab=(k,name)=>`<a href="${html(tripsKey(port?.id,other?'other':pending?to:stop?.[0],k))}" ${task===k?'aria-current="page"':''}>${name}</a>`
+ const link=(url,label,on,ic)=>`<a href="${html(url)}" ${on?'aria-current="step"':''}>${ic?icon(ic,20):''}<span>${label}</span>${icon(on?'check':'next',17)}</a>`
+ const choice=`<section class="tripChoice"><h2>${pending?'去澳门，':''}从哪里出发？</h2><div class="portList">${terminals.map(p=>link(tripsKey(p.id,pending?to:'',task),p.label,p===port,'pin')).join('')}</div>
+ ${port?`<h2>要去哪里？</h2><div class="stopList">${port.stops.map(s=>link(tripsKey(port.id,s[0],task),s[1],s===stop)).join('')}</div>`:''}
+ <a class="unknownRoute" href="${html(tripsKey(port?.id,'other',task))}">其他行程或返程 ${icon('next',16)}</a></section>`
+ const answer=other||stop?sailingResult(port,stop,task,other):`<section class="tripHint">${icon('ship',37)}<h2>${port?'请按票面选择目的地':'先看船票或订单上的出发码头'}</h2><p>${task==='child'?'即使目的地相同，购票条件也可能不同。先找到对应航线，再看年龄、身高和座位要求。':'蛇口和机场码头都有前往澳门的客船。请核对出发港、日期和具体班次，天气预报不能确认某一班船是否开航。'}</p></section>`
+ main.innerHTML=`<div class="wrap interior voyage"><div class="tripHead"><div><h1>从深圳坐客船</h1><p>${task==='child'?'按航线查儿童票。以承运人当前票务说明为准。':'本站提供查询渠道，不显示实时班次。'}</p></div><nav aria-label="查询事项">${tab('sail','查船班')}${tab('child','儿童票')}</nav></div>
+ <div class="tripGrid ${stop||other?'hasResult':''}">${choice}${answer}${stop||other?`<a class="pickAnother" href="${html(tripsKey('','',task))}">${icon('back',17)} 重新选择行程</a>`:''}</div>
+ <div class="moreRoutes"><a href="#/answer/ask-ticket-change">退票与改签</a><a href="#/answer/ask-passenger-feedback">服务咨询与投诉</a><a href="#/outings">约船出海看什么？</a><a href="#/help">水上遇险求助</a></div></div>`
+ document.title=(stop?port.label+'到'+stop[1]+' · ':'')+(task==='child'?'儿童票':'查船班')+' · 深圳海事知识库'
+}
+function readerBridge(c){
+ if(c.id==='ask-sz-type')return '<div class="terminalLinks"><a href="#/trip">坐客船，按航线查船班</a><a href="#/outings">约船海钓或观光，出发前问什么</a></div>'
+ const group=childTickets.some(([id])=>id===c.id)||['ask-shekou-sailing','ask-airport-sailing','ask-storm'].includes(c.id)
+ if(c.id==='ask-ticket-change')return `<div class="terminalLinks">${ext(c.url,'按航线查母港退改须知') }${servicePhone(terminals[0].phone,'蛇口渡轮客服')}${servicePhone(terminals[1].phone,'机场码头咨询')}</div>`
+ if(c.id==='ask-passenger-feedback')return `<div class="terminalLinks">${servicePhone('0755-12345','深圳交通咨询')}${ext(c.url,'查看市交通运输局公布的联系方式')}<a href="#/help">正在水上遇险？查看求助方式</a></div>`
+ if(group)return `<a class="tripBridge" href="${tripsKey('','',childTickets.some(([id])=>id===c.id)?'child':'sail')}">${icon('ship',21)} 按出发码头和目的地重新查找 ${icon('next',17)}</a>`
+ if(['ask-sz-night','ask-sz-weather','ask-sz-boarding'].includes(c.id))return '<a href="#/outings" class="tripBridge">约船出海前，问清三件事 '+icon('next',17)+'</a>'
+ if(c.id==='ask-sz-fishing')return `<aside class="fieldLink"><h2>海钓时起风，返航要考虑什么？</h2><p>读大鹏大水坑快艇翻扣事故，看看风浪变化后，返航途中发生了什么。个案只说明当时的经过，出海条件请核对现行规定。</p><a href="#/case/sz-shunda-2024">查事故经过与大亚湾海事局调查报告 ${icon('next',16)}</a><a href="#/outings">查看出发前的三个问题 ${icon('next',16)}</a></aside>`
+ return ''
+}
+
+
+const pairedWater='#/compare?ids=sz-dashuikeng-2023,sz-shunda-2024'
+function outings(){
+ const checks=[
+  ['这条船能载客吗？','请船家出示准予载客的船舶检验证书，核对这条船的载客人数和航行条件。无法确认，先别上船。',[['ask-sz-boarding','查载客资格'],['ask-sz-capacity','查人数限制']]],
+  ['去哪里，几点回来？','问清停泊点和返航时间，核对船舶证书允许的航行时段。深圳东部的休闲船在晚上 8 点至次日早上 6 点不得载客出海。',[['ask-sz-fishing','查海钓提醒'],['ask-sz-night','查夜航限制']]],
+  ['回程起风怎么办？','把去程、返程的天气都查一遍。问清遇到风浪或大雾怎样调整行程、靠哪里、如何联络岸上。预报不能代替船舶自身的抗风等级和航区限制。',[['ask-sz-weather','查风力和能见度限制'],['#/weather','看海区天气']]]
+ ]
+ const jump=([key,text])=>`<a href="${key.startsWith('#')?key:path(lookup(key))}">${text}${icon('next',14)}</a>`
+ const report=(id,name,note)=>{
+  const c=lookup(id)
+  return `<a class="nearCase" href="${path(c)}"><time datetime="${c.date}">${c.date.replaceAll('-','.')}</time><h3>${name}</h3><p>${note}</p><span>查经过和调查原文 ${icon('next',15)}</span></a>`
+ }
+ main.innerHTML=`<div class="wrap interior voyage outing"><div class="tripHead"><div><h1>约船出海前，问清三件事</h1><p>供在深圳约船海钓、观光的乘客查阅</p></div><a class="switchTrip" href="#/trip">坐客船？按航线查船班 ${icon('next',16)}</a></div>
+ <div class="outingColumns"><section class="beforeTrip" aria-label="出发前核对">
+ ${checks.map(([q,description,links],i)=>`<div class="pointToCheck"><span aria-hidden="true">${i+1}</span><div><h2>${q}</h2><p>${description}</p><div class="checkLinks">${links.map(jump).join('')}</div></div></div>`).join('')}
+ </section>
+ <section class="pairReports"><div class="reportTop"><span>${icon('layers',18)} 深圳海事局调查报告</span><h2>大鹏大水坑的两次返航</h2><p>一次要看航行时段，一次要看风浪变化。</p></div>
+ ${report('sz-dashuikeng-2023','夜钓返航时，两船相撞','一艘船正返航，另一艘准备下锚。调查发现，两艘船都限于白天航行。')}
+ ${report('sz-shunda-2024','起风后返航，快艇翻扣','两个大浪先后涌入船舱。落水后，手机信号差又让对外求助变得困难。')}
+ <a class="readPair" href="${pairedWater}">${icon('compare',18)} 对照两份报告的经过与教训</a>
+ <p class="caseNote">个案记录当时的情形。今天出海请另查现行规定和临时通告。</p></section></div>
+ <div class="moreRoutes"><a href="#/answer/ask-sz-type">如何区分客船与休闲船？</a><a href="#/warnings">查深圳航行通告</a><a href="#/help">水上遇险求助</a></div></div>`
+}
+
 const stepsByReader=[
  ['乘船出行',[
-  ['ask-shekou-sailing','台风天，怎么查蛇口的船开不开？'],
-  ['ask-shekou-child','蛇口国内航线，儿童能免票吗？'],
-  ['ask-shekou-battery','从蛇口坐船，能带充电宝吗？']]],
- ['游艇出海',[
-  ['ask-sz-yacht-renew','在深圳换游艇驾驶证，体检能一起办吗？'],
-  ['ask-yacht-expired','驾驶证过期一年了，还能直接换证吗？'],
-  ['ask-yacht-anchor','开游艇出海，能在锚地停船吗？']]],
+  ['#/trip','这班船开不开？按码头查船班'],
+  ['#/trip?task=child','带孩子坐船，怎么买票？'],
+  ['ask-passenger-feedback','客运服务有问题，向谁反映？']]],
+ ['休闲出海',[
+  ['#/outings','约船海钓，出发前先问什么？'],
+  ['ask-sz-boarding','码头有人招呼拼船，能上船吗？'],
+  ['ask-sz-weather','深圳东部起雾、刮风，还能出海吗？']]],
  ['船员办事',[
   ['ask-sz-crew-pay','船公司欠薪，在深圳找谁帮忙？'],
   ['ask-crew-changes','船员记分办法改了哪些条款？'],
-  ['ask-crew-age','适任证书能用到几岁？']]],
- ['港航作业',[
-  ['ask-sz-inspect','靠泊盐田港前报告缺陷，能免检吗？'],
-  ['ask-vessel-service','开航前的几项手续能一起办吗？'],
-  ['ask-sz-packing','装箱检查记录怎么上传？']]]
+  ['ask-vessel-service','开航前的几项手续能一起办吗？']]],
+ ['事故查证',[
+  ['#/cases?sz=1','查看深圳海事局发布的调查报告'],
+  ['#/cases?sz=1&f=碰撞','只看深圳海事发布的碰撞事故'],
+  ['#/compare?ids=sz-dashuikeng-2023,sz-shunda-2024','对读大鹏大水坑的两起海钓事故']]]
 ]
 function topicRows(){
- return stepsByReader[audience][1].map(([id,label])=>`<a href="${path(lookup(id))}"><span>${label}</span>${icon('next',18)}</a>`).join('')
+ return stepsByReader[audience][1].map(([id,label])=>`<a href="${html(id.startsWith('#')?id:path(lookup(id)))}"><span>${label}</span>${icon('next',18)}</a>`).join('')
 }
 function readerShelf(){
  return `<section class="readerShelf" aria-label="按场景查问题">
@@ -116,7 +298,7 @@ function dock(record){
  const el=$('#pocket')
  if(!el)return
  const btn=(cmd,i,n,attrs='')=>`<button data-action="${cmd}" ${attrs}>${icon(i,22)}<span>${n}</span></button>`
- const active=({compare:'cases',stats:'cases',history:'saved',notes:'saved',tour:'guide'})[page]||page
+ const active=({trip:'guide',outings:'guide',compare:'cases',stats:'cases',history:'saved',notes:'saved',tour:'guide'})[page]||page
  const on=record&&saved.has(record.id)
  document.body.classList.toggle('reading',!!record)
  el.setAttribute('aria-label',record?'阅读工具':'快捷导航')
@@ -270,7 +452,7 @@ bindViewport()
 
 
 function header(){
- let active=({case:'cases',law:'laws',exercise:'learn',compare:'cases',answer:'guide',term:'glossary',ruling:'courts',tour:'guide',sim:'learn',stats:'cases',risk:'learn'})[page]||page;
+ let active=({trip:'guide',outings:'guide',case:'cases',law:'laws',exercise:'learn',compare:'cases',answer:'guide',term:'glossary',ruling:'courts',tour:'guide',sim:'learn',stats:'cases',risk:'learn'})[page]||page;
  mast.innerHTML=`<div class="wrap bar">${brand}${page==='home'?'<span class="mastSign" lang="en">Maritime Atlas</span>':''}<nav id="nav">${Object.entries(nav).map(([k,t])=>`<a ${active===k?'aria-current="page"':''} href="#/${k}">${t}</a>`).join('')}<a class="pocketOnly" href="#/help">遇险求助</a></nav><div class="actions">${page!=='home'?`<button aria-label="搜索" data-action="find">${icon('search')}</button>`:''}<a href="#/saved" class="savedLink" aria-label="我的收藏">${icon('bookmark',19)}<span>我的收藏</span></a><i></i><button id="theme" data-action="theme"></button><button id="menu" aria-label="菜单" aria-expanded="false" aria-controls="nav" data-action="menu">${icon('menu',24)}</button></div></div>`
  theme()
 }
@@ -523,7 +705,12 @@ function yachtMatches(t){
 // Rank the answer for a specific task ahead of records sharing only a generic word.
 function questionMatches(q){
  const t=clean(q)
- if(urgentQuery(t.replace(/求助|报警/g,'')))return
+ if(urgentQuery(t.replace(/求助|报警/g,''))){
+  if(/撞了|进水了|漏水|受伤|起火了|着火了|出事了|急需帮助|失去联系/.test(t)&&!/事故报告|案例|调查报告|复盘/.test(t))return ['ask-report','ask-sz-help']
+  return
+ }
+ const routed=readerIntent(q)
+ if(routed?.ids)return routed.ids
  const yacht=yachtMatches(t)
  if(yacht)return yacht
  if(!/第.+条|事故|法院|案例|判决/.test(t)){
@@ -545,7 +732,7 @@ function questionMatches(q){
  if(/深圳机场码头|福永码头|宝安机场码头|深圳机场客运码头/.test(t)&&/船班|停航|船期|班次|时刻表|停船|航班|咨询电话/.test(t)&&!/香港|蛇口/.test(t))return ['ask-airport-sailing','ask-storm']
  if(/深圳/.test(t)&&!/蛇口|机场|大鹏|休闲船|东部/.test(t)&&/班次|船班|停航|时刻表|船期/.test(t))return ['ask-shekou-sailing','ask-airport-sailing','ask-storm']
  if(/身份证|没带证件|忘带证件|证件丢失|护照丢了/.test(t)&&!/港澳|香港|澳门|船员|海员|出境|入境|高铁|火车|乘机/.test(t)){
-   if(/儿童|宝宝|婴儿|孩子/.test(t))return ['ask-free-ticket','ask-boarding-id','passenger-id']
+   if(/儿童|宝宝|婴儿|孩子|小孩|小朋友/.test(t))return ['ask-free-ticket','ask-boarding-id','passenger-id']
    if(!/船票丢|丢了船票/.test(t))return ['ask-boarding-id','passenger-id']
  }
  if(/海船开航|开航一件事|开航手续|容缺受理/.test(t))return ['ask-vessel-service']
@@ -607,7 +794,7 @@ function score(c,q){
  if(directAnswers){
    const rank=directAnswers.indexOf(c.id)
    if(hay[0]===clean(q))return 30
-   return rank<0?-1:24-rank
+   return rank<0?-1:rank<23?24-rank:1/(rank-22)
  }
  if(articleLaw&&c.id!==articleLaw)return -1
  if(!articleLaw&&c.id==='court-wage-collective'&&/88人|88名|102案|津72民初691/.test(clean(q)))return 24
@@ -638,9 +825,9 @@ function score(c,q){
  return scores+(c.sz?0.85:0)+(c.kind==='answer'&&/[吗？呢怎能请]/.test(q)?2:0)
 }
 const courtQuery=q=>/案例|案号|判决|判例|优先权|优先受偿|法院|第.+条|规定|条例|办法|法典|事故|88人|88名|102案/.test(clean(q))
-const payQuery=q=>/欠薪|讨薪|拖欠工资/.test(clean(q))||(!/工资单|工资条|工资表|工资明细/.test(clean(q))&&/没发工资|不发工资|没给工资|欠我工资|欠工资|工资.{0,5}(拿不到|不发|没发|被扣|拖欠|不给|没拿到|不结)|拖欠.{0,5}工资|不给.{0,5}工资|要工资|讨薪|讨工资|船员维权|海员维权|工资纠纷|劳资纠纷|法律援助|船员权益保障|25350148/.test(clean(q)))
+const payQuery=q=>/欠薪|讨薪|拖欠工资/.test(clean(q))||(!/工资单|工资条|工资表|工资明细/.test(clean(q))&&/没发工资|不发工资|没给工资|欠我工资|欠工资|工资.{0,5}(拿不到|不发|没发|被扣|拖欠|不给|没拿到|不结|没结)|拖欠.{0,5}工资|不给.{0,5}工资|要工资|讨薪|讨工资|船员维权|海员维权|工资纠纷|劳资纠纷|法律援助|船员权益保障|25350148/.test(clean(q)))
 const crewTopic=q=>/年休假|年假|待派|等派|等船|遣返/.test(clean(q))
-const urgentQuery=q=>/12395|救命|遇险|落水|求救|求助|被困|报警|救援电话|溺水|救人|掉进水|掉水|掉进海|呼救|救助电话|落海|掉海|求救电话|翻船了|船翻|船沉|沉船了|紧急电话|掉进河|落入水中|落江|坠海|坠河|掉河/.test(clean(q))
+const urgentQuery=q=>/(?:船|客轮|渡轮|艇).{0,6}(?:相撞了|撞了|正在漏水|进水了|着火了|起火了|要沉了|出事了|上有人受伤|碰撞了)|(?:海上|水上|海里|船上|艇上).{0,6}(?:有人受伤|急救|急需帮助|失去联系)|(?:发生|现在|刚刚).{0,3}(?:碰撞|撞船)了|12395|救命|遇险|落水|求救|求助|被困|报警|救援电话|溺水|救人|掉进水|掉水|掉进海|呼救|救助电话|落海|掉海|求救电话|翻船了|船翻|船沉|沉船了|紧急电话|掉进河|落入水中|落江|坠海|坠河|掉河/.test(clean(q))
 const quickHelp='<a class="match" href="#/help"><span class="tag past">求助</span>中国大陆水上遇险求救电话 12395</a>'
 function serviceHit(q,wide=false){
  const pay=payQuery(q)&&!crewTopic(q)
@@ -651,6 +838,8 @@ function serviceHit(q,wide=false){
    const url=path(lookup('ask-sz-crew-pay'))
    return `<a class="${wide?'alarm serviceHit':'match'}" href="${url}"><span class="tag">船员权益</span>深圳咨询电话与办事窗口</a>`
  }
+ const guided=readerIntent(q)
+ if(guided?.href)return intentLink(guided,wide)
  const option=[
   [/离线|下载|断网|没网|无网|文字版/,'offline','离线阅读与保存','阅读工具'],
   [/深航通|深航警|航行通告|航行警告|海事通告|航警|禁航|通航通告|航道公告/,'warnings','查深航警与深航通','深圳海事局'],
@@ -772,7 +961,7 @@ function listing(){
  visibleItems=items.map(o=>o.c)
  $('#urgent').innerHTML=broad?`<p class="precision fallbackNote">当前范围没有匹配的深圳资料。以下为全库中与「${html(broad)}」有关的内容，请留意适用地区和原始出处。</p>`:shortcut
  $('#count').textContent=broad?`全库相关资料 ${items.length} 条`:`${shortcut?'1 个快捷入口 · ':''}共 ${items.length} 条资料`
- if(mobileReady)$('#compactCount').textContent=(broad?'相关 ':'')+items.length+' 条'
+ if(mobileReady)$('#compactCount').textContent=shortcut&&!items.length?'快捷入口':(broad?'相关 ':'')+items.length+' 条'
  const alternative=(isSearch&&!onlyLocal)||!q?'':`<a href="#/search?q=${encodeURIComponent(q)}">在全站搜索「${html(q)}」</a>`
  $('#list').innerHTML=items.map(o=>row(o.c,false,broad||q)).join('')||(shortcut&&isSearch?'':`<div class="empty">${icon(isFav?'bookmark':'search',32)}<h3>${!pool.length?isFav?'还没有收藏':'还没有阅读记录':'没有找到匹配的资料'}</h3>${!pool.length?'<a href="#/cases">浏览事故复盘</a>':'<button data-action="reset">清除关键词和筛选条件</button>'}${alternative}${isSearch?'<div class="keywords">'+jumpLinks()+'</div>':''}</div>`)
  $('[data-action=export]').disabled=!items.length;$('#comparebar').innerHTML=comparison();
@@ -885,7 +1074,7 @@ function stats(){
  frame('数据分析','统计范围仅限本库收录的资料，不代表实际事故率或全国趋势。选择图表中的项目即可查看对应条目。',`<div class="counts">${[['典型案例',cases.length,'cases'],['法规与公约',laws.length,'laws'],['安全专题',topics.length,'risk'],['已读资料',historyIds.size,'history']].map(([s,n,k])=>`<a class="box" href="#/${k}"><strong>${n}</strong>${s}</a>`).join('')}</div><div class="statGrid"><div><section class="box"><h2>事故类型</h2>${statRows(cases,'type')}</section><section class="box"><h2>法规类别</h2>${statRows(laws,'category')}</section></div><section class="box"><h2>事发水域</h2>${statRows(cases,'area')}</section></div>`)
 }
 function about(){
- frame('关于知识库','供乘船出行者、滨海游客和海事从业者查阅的独立中文知识库。',`<article class="text box"><h2>深圳海事资料</h2><p>深圳海事知识库是独立公益项目，与深圳海事局无隶属关系。优先采用深圳海事局及所属单位的公开发布。官网收录的文件仍按制定机关和法定地域适用，局方答复注明原刊载平台。未找到深圳版本的内容保留原始权威来源。</p><div class="keywords"><a href="#/shenzhen">深圳专题</a>${ext(szServices[3][1],'深圳海事局官网')}</div><section class="officialDesk" id="office"><h3>联系深圳海事局</h3><p>${ext(szServices[4][1],'部门与分支机构联系方式','under')} 页面若为空，可查看${ext(szServices[3][1],'官网页尾','under')}公布的 24 小时值班电话 <a href="tel:075583797011">0755-83797011</a>。水上遇险请拨 <a href="tel:12395">12395</a>。</p><h3>查询公开文件</h3><p>${ext(szServices[5][1],'政府信息公开目录','under')} 若只显示栏目，可从${ext(szServices[3][1],'深圳海事局首页','under')}的“政府信息公开”进入对应栏目，也可在<a href="#/shenzhen">深圳专题</a>查找已收录的文件。</p></section><h2>收录与更新</h2><p>本版整理于 ${readerData.updated}，收录 ${laws.length} 项法律法规、公约及标准，${cases.length} 起典型事故、${courts.length} 件司法案例、${guides.length} 个公众问答及 ${terms.length} 条术语。内容按主题选编，未与主管机关数据库实时同步。国际公约部分链接为官方介绍或出版信息。</p><h2>如何查证</h2><p>法规详情页列出条文导读、版本说明与来源。请在办理业务或作出专业判断前核对官方现行文本。事故资料优先链接调查报告，部分采用公开通报或转载。案例插图为 AI 生成的情景示意图，实际经过请查阅原始报告。</p><p>情景推演由原库教学素材改编，不计入事故样本。风险指南用于学习，实际航行应遵循主管机关发布的信息、适用规则和本船安全管理体系。</p><h2>资料入口</h2><div class="keywords">${links(orgLinks)}</div><h2>离线阅读</h2><p>${standalone?'你正在使用已保存的互动版。':'可在出发前保存互动版或轻量文字版，方便途中查阅。'} <a href="#/offline">${standalone?'查看离线说明':'选择下载版本'}</a></p><h2>本机数据</h2><p>检索在本地完成，收藏、笔记、浏览记录和学习进度只保存在当前浏览器。更换设备或清理网站数据后不会同步。</p></article>`)
+ frame('关于知识库','供乘船出行者、滨海游客和海事从业者查阅的独立中文知识库。',`<article class="text box"><h2>深圳海事资料</h2><p>深圳海事知识库是独立公益项目，与深圳海事局无隶属关系。优先采用深圳海事局及所属单位的公开发布。官网收录的文件仍按制定机关和法定地域适用，局方答复注明原刊载平台。未找到深圳版本的内容保留原始权威来源。</p><div class="keywords"><a href="#/shenzhen">深圳专题</a>${ext(szServices[3][1],'深圳海事局官网')}</div><section class="officialDesk" id="office"><h3>联系深圳海事局</h3><p>${ext(szServices[4][1],'部门与分支机构联系方式','under')}  页面标注的更新时间为 2022 年 6 月。请先核实具体部门的收件地址和电话。也可查看${ext(szServices[3][1],'官网页尾','under')}公布的 24 小时值班电话 <a href="tel:075583797011">0755-83797011</a>。水上遇险请拨 <a href="tel:12395">12395</a>。</p><h3>查询公开文件</h3><p>${ext(szServices[5][1],'政府信息公开目录','under')} 若页面空白或只显示栏目，可从${ext(szServices[3][1],'深圳海事局首页','under')}的“政府信息公开”进入对应栏目，也可在<a href="#/shenzhen">深圳专题</a>查找已收录的文件。</p></section><h2>收录与更新</h2><p>本版整理于 ${readerData.updated}，收录 ${laws.length} 项法律法规、公约及标准，${cases.length} 起典型事故、${courts.length} 件司法案例、${guides.length} 个公众问答及 ${terms.length} 条术语。内容按主题选编，未与主管机关数据库实时同步。国际公约部分链接为官方介绍或出版信息。</p><h2>如何查证</h2><p>法规详情页列出条文导读、版本说明与来源。请在办理业务或作出专业判断前核对官方现行文本。事故资料优先链接调查报告，部分采用公开通报或转载。案例插图为 AI 生成的情景示意图，实际经过请查阅原始报告。</p><p>情景推演由原库教学素材改编，不计入事故样本。风险指南用于学习，实际航行应遵循主管机关发布的信息、适用规则和本船安全管理体系。</p><h2>资料入口</h2><div class="keywords">${links(orgLinks)}</div><h2>离线阅读</h2><p>${standalone?'你正在使用已保存的互动版。':'可在出发前保存互动版或轻量文字版，方便途中查阅。'} <a href="#/offline">${standalone?'查看离线说明':'选择下载版本'}</a></p><h2>本机数据</h2><p>检索在本地完成，收藏、笔记、浏览记录和学习进度只保存在当前浏览器。更换设备或清理网站数据后不会同步。</p></article>`)
 }
 function missing(){frame('未找到资料','该条目暂时无法打开。','<a class="primary" href="#/home">返回首页</a>')}
 function go(hash){if(location.hash===hash)render();else location.hash=hash}
@@ -902,6 +1091,8 @@ function render(top=true){
  document.title=page==='home'?'深圳海事知识库 · Maritime Atlas':(titles[page]||'资料')+' · 海事知识库'
  header();
  if(['shenzhen','laws','cases','search','saved','history','guide','courts','glossary'].includes(page))listing()
+ else if(page==='outings')outings()
+ else if(page==='trip')tripPage()
  else if(page==='notes')notebook()
  else if(['case','law','exercise','answer','term','ruling'].includes(page))detail(lookup(id))
  else if(['weather','warnings','tour'].includes(page))servicePage()
