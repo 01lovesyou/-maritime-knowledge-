@@ -47,7 +47,7 @@ const laws=[
    ]
   ],
   "extra": [
-   "深圳市政府新闻办 · 深圳海事局解读",
+   "深圳海事局发布会解读（深圳政府在线）",
    "https://www.sz.gov.cn/cn/xxgk/xwfyr/wqhg/20250710/"
   ],
   "relatedIds": [
@@ -625,8 +625,8 @@ const laws=[
   "category": "法律",
   "agency": "全国人民代表大会常务委员会",
   "version": "2024年修订",
-  "source": "深圳海事局 · 搜救中心转载",
-  "url": "https://www.sz.msa.gov.cn/xgflfg/249225.jhtml",
+  "source": "深圳市人民政府门户网站 · 2024 年修订全文",
+  "url": "https://www.sz.gov.cn/cn/xxgk/zfxxgj/zcfg/content/post_11478387.html",
   "summary": "规定事前预防、监测预警、应急处置及恢复重建机制。客运、危险品运输等单位可据此检查预案和救援准备。",
   "tags": [
    "应急预案",
@@ -654,7 +654,7 @@ const laws=[
    "江苏省消防救援总队",
    "https://js.119.gov.cn/202407/jsxfww-menu-zcfg_c_0745ab5b410349519f63.html"
   ],
-  "sz": "深圳海事收录"
+  "publisher": "深圳政府在线"
  },
  {
   "id": "fisheries-law",
@@ -1887,7 +1887,7 @@ const laws=[
    ]
   ],
   "backup": [
-   "交通运输部规章库",
+   "交通运输部 · 2026 年修正全文",
    "https://xxgk.mot.gov.cn/gz/202607/t20260715_4209691.html"
   ],
   "sz": "深圳海事收录",

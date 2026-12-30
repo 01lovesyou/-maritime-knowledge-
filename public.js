@@ -25,7 +25,7 @@ function services(){
  return `<nav class="services" aria-label="便民服务">${[['buoy','水上遇险','中国大陆 12395','help'],['weather','深圳海况','海区天气与潮汐','weather'],['beam','航行通告','深航通与深航警','warnings'],['lex','深圳专题','本地法规与案例','shenzhen']].map(([i,title,sub,p])=>`<a href="#/${p}">${artIcon(i)}<span><b>${title}</b><small>${sub}</small><small class="compact">${({help:'12395',weather:'查预报',warnings:'查警告',shenzhen:'查资料'})[p]}</small></span></a>`).join('')}</nav>`
 }
 function graphic(){
- return `<div class="diagram"><div class="deck"><img width="1683" height="934" src="ferry.jpg" alt="客船剖面示意，客舱旁有救生衣，舷侧有救生圈，船头设驾驶室。">${placards.map(([n,x,y],i)=>`<button style="left:${x}%;top:${y}%" class="marker" data-pin="${i}" aria-label="图上查看${n}" aria-pressed="${!i}"><i></i></button>`).join('')}<span class="figNote">AI 示意图 · 以实船标识为准</span></div>
+ return `<div class="diagram"><div class="deck"><img loading="lazy" decoding="async" width="1683" height="934" src="ferry.jpg" alt="客船剖面示意，客舱旁有救生衣，舷侧有救生圈，船头设驾驶室。">${placards.map(([n,x,y],i)=>`<button style="left:${x}%;top:${y}%" class="marker" data-pin="${i}" aria-label="图上查看${n}" aria-pressed="${!i}"><i></i></button>`).join('')}<span class="figNote">AI 示意图 · 以实船标识为准</span></div>
  <div class="deckTabs">${placards.map(([n],i)=>`<button data-pin="${i}" aria-pressed="${!i}">${n}</button>`).join('')}</div><div class="deckText" aria-live="polite">${guideTip(0)}</div></div>`
 }
 function guideTip(i){
@@ -158,7 +158,7 @@ function yachtNav(c){
 }
 
 function answerContent(c){
- return `${contactPanel(c)}<p class="definition">${html(c.summary)}</p>${ticketNav(c)}${yachtNav(c)}${pointsNav(c)}${editionLinks(c,0)}${(c.steps||[]).map(([h,t],i)=>`<h2>${html(h)}</h2><p>${html(t)}</p>${editionLinks(c,i+1)}`).join('')}${c.extra?ext(c.extra[1],html(c.extra[0]),'under'):''}`
+ return `${contactPanel(c)}<p class="definition">${html(c.summary)}</p>${ticketNav(c)}${pointsNav(c)}${editionLinks(c,0)}${(c.steps||[]).map(([h,t],i)=>`<h2>${html(h)}</h2><p>${html(t)}</p>${editionLinks(c,i+1)}`).join('')}${c.extra?ext(c.extra[1],html(c.extra[0]),'under'):''}${yachtNav(c)}`
 }
 function publicDetail(c){
  const judicial=c.kind==='ruling',question=c.kind==='answer',parent=judicial?'courts':question?'guide':'glossary'
@@ -200,16 +200,23 @@ function stamp(c){
  if(c.publisher)return `<span class="publisher">${html(c.publisher)}</span>`
  return c.sz?`<span class="sourceStamp" title="${html(c.source)}">${html(c.sz)}</span>`:''
 }
+function readableSource(c){
+ // These Shenzhen pages may deliver a blank document on some networks.
+ if(!['crew-license','ask-crew-age','ask-vessel-service','sz-navigation'].includes(c.id))return ''
+ const guide=c.id==='sz-navigation'
+ const [title,url]=guide?c.extra:c.backup
+ return `<div class="directSource">${ext(url,html(title),'under')}<small>${guide?'解读不含完整条文和附图。原文打不开时，可在深圳海事局官网按文号“深海通航〔2025〕27号”查找。':'深圳海事局页面若未显示正文，可直接查阅此同版资料。'}</small></div>`
+}
 function scopeText(c){
  if(!c.sz)return c.scope?`<div class="scopeText"><b>适用范围</b>${html(c.scope)}</div>`:''
- return `<div class="scopeText">${c.scope&&!c.date?`<div><b>适用范围</b>${html(c.scope)}</div>`:''}<div><b>资料来源</b>${html(c.source)} ${ext(c.url,szAction(c),'under')}</div></div>`
+ return `<div class="scopeText">${c.scope&&!c.date?`<div><b>适用范围</b>${html(c.scope)}</div>`:''}<div><b>资料来源</b>${html(c.source)} ${ext(c.url,szAction(c),'under')}</div>${readableSource(c)}</div>`
 }
 function szAction(c){
  const pdf=/\.pdf(?:#|$)/i.test(c.url)?' · PDF':''
  return (c.date?'查看调查报告':c.sz==='深圳海事答复'?'查看访谈原文':c.sz==='深圳海事收录'?'查看收录原文':'查看深圳海事原文')+pdf
 }
 function sourceExtras(c){
- return (c.backup?ext(c.backup[1],'另查 · '+html(c.backup[0]),'altlink'):'')+(c.szRef?`<div class="sourceAdd"><b>深圳海事相关资料</b>${ext(c.szRef[1],html(c.szRef[0]),'altlink')}</div>`:'')+(c.sz?'<a href="#/shenzhen" class="altlink">浏览深圳专题</a>':'')
+ return (c.backup&&!readableSource(c)?ext(c.backup[1],'另查 · '+html(c.backup[0]),'altlink'):'')+(c.szRef?`<div class="sourceAdd"><b>深圳海事相关资料</b>${ext(c.szRef[1],html(c.szRef[0]),'altlink')}${c.id==='colregs'?'<a class="altlink" href="#/law/sz-navigation">查阅站内导读与深圳海事局解读</a>':''}</div>`:'')+(c.sz?'<a href="#/shenzhen" class="altlink">浏览深圳专题</a>':'')
 }
 function szCases(){
  const selected=['sz-shunda-2024','sz-shekou-lithium-2024','sz-jiaochangwei-2023','sz-fanshi-wind-2024'].map(lookup)

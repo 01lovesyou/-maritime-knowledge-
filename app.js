@@ -1,5 +1,14 @@
 'use strict';
 const paths={
+ home:'M3 10 12 2.8 21 10v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z',
+ chat:'M6 19H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-8l-5 3ZM9.4 8a2.6 2.6 0 1 1 4.2 2.3q-1.6.9-1.6 2M12 15.3v.2',
+ back:'M20 12H4m8-8-8 8 8 8',next:'m9 6 6 6-6 6',
+ toc:'M8 5h13M8 12h13M8 19h13M3 5h.25M3 12h.25M3 19h.25',
+ font:'M2 20 8 4l6 16M4 15h8M15 10h7m-3.5 0v10',
+ share:'M12 14V2m-4 4 4-4 4 4M7 9H5q-2 0-2 2v8q0 2 2 2h14q2 0 2-2v-8q0-2-2-2h-2',
+ filter:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+ up:'m5 14 7-7 7 7',
+ 
  arrow:'M4 12h16m-6-6 6 6-6 6',
  search:'M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0M17 17l5 5',
  bookmark:'M6 3q0-1 1.5-1h9Q18 2 18 3v19l-6-4.3L6 22Z',
@@ -43,16 +52,229 @@ const saved=new Set(arrayData('saved').filter(lookup)),historyIds=new Set(arrayD
 let page,params,dispose,toastTimer,night=getLocal('night',false),feature=0;
 const hot=['深圳水域','休闲船舶','船员欠薪','深圳儿童免票','船员记分'];
 const section=(i,n,more='',link='')=>`<div class="section"><h2>${icon(i,26)}${n}</h2>${more?`<a class="more" href="#/${link}">${more}</a>`:''}</div>`
-const brand=`<a href="#/home" class="brand"><img src="mark.svg" width="43" height="43" alt="">海事知识库</a>`
+const brand=`<a href="#/home" class="brand" aria-label="深圳海事知识库首页"><img src="mark.svg" width="43" height="43" alt=""><span>海事知识库</span></a>`
 const ext=(u,t,cl='')=>`<a target="_blank" rel="noopener noreferrer" class="${cl}" href="${html(u)}">${t}</a>`
 function toast(t){let n=$('#toast');n.textContent=t;n.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>n.classList.remove('show'),2300)}
 function theme(){document.body.classList.toggle('night',night);const t=$('#theme');t.setAttribute('aria-label',t.title=night?'切换浅色':'切换深色');t.innerHTML=icon(night?'sun':'moon',21)}
+
+// Navigation state is per history entry. No saved URLs, queries or coordinates leave this tab.
+const readerViews={law:'laws',case:'cases',exercise:'learn',answer:'guide',term:'glossary',ruling:'courts'}
+const visits=new Map()
+let currentVisit, returnPosition, visitNumber=0, audience=0, scrollJob=0
+const mobileReady=typeof document.createElement==='function'&&typeof window.matchMedia==='function'
+const compact=mobileReady&&window.matchMedia('(max-width: 920px)')
+const stepsByReader=[
+ ['乘船出行',[
+  ['ask-shekou-sailing','台风天，怎么查蛇口的船开不开？'],
+  ['ask-shekou-child','蛇口国内航线，儿童能免票吗？'],
+  ['ask-shekou-battery','从蛇口坐船，能带充电宝吗？']]],
+ ['游艇出海',[
+  ['ask-sz-yacht-renew','在深圳换游艇驾驶证，体检能一起办吗？'],
+  ['ask-yacht-expired','驾驶证过期一年了，还能直接换证吗？'],
+  ['ask-yacht-anchor','开游艇出海，能在锚地停船吗？']]],
+ ['船员办事',[
+  ['ask-sz-crew-pay','船公司欠薪，在深圳找谁帮忙？'],
+  ['ask-crew-changes','船员记分办法改了哪些条款？'],
+  ['ask-crew-age','适任证书能用到几岁？']]],
+ ['港航作业',[
+  ['ask-sz-inspect','靠泊盐田港前报告缺陷，能免检吗？'],
+  ['ask-vessel-service','开航前的几项手续能一起办吗？'],
+  ['ask-sz-packing','装箱检查记录怎么上传？']]]
+]
+function topicRows(){
+ return stepsByReader[audience][1].map(([id,label])=>`<a href="${path(lookup(id))}"><span>${label}</span>${icon('next',18)}</a>`).join('')
+}
+function readerShelf(){
+ return `<section class="readerShelf" aria-label="按场景查问题">
+ <div class="audience" role="group" aria-label="选择使用场景">${stepsByReader.map(([n],i)=>`<button type="button" data-audience="${i}" aria-pressed="${i===audience}" aria-controls="scenario">${n}</button>`).join('')}</div>
+ <div class="topicRows" id="scenario" aria-live="polite">${topicRows()}</div></section>`
+}
+function visitPage(){
+ if(!mobileReady)return
+ const id=history.state?.atlasVisit
+ let entry=id&&visits.get(id)
+ if(entry&&entry!==currentVisit){
+   currentVisit=entry;returnPosition=entry.offset
+   if(entry.audience!==undefined)audience=entry.audience
+   return
+ }
+ returnPosition=null
+ if(entry)return
+ entry={key:++visitNumber,offset:0,previous:currentVisit?.key}
+ visits.set(entry.key,entry)
+ if(visits.size>100)visits.delete(visits.keys().next().value)
+ currentVisit=entry
+ try{history.replaceState({...history.state,atlasVisit:entry.key},'')}catch{}
+}
+function navBack(){
+ const prev=visits.get(currentVisit?.previous)
+ if(prev)history.back()
+ else go('#/'+(readerViews[page]||'home'))
+}
+function dock(record){
+ if(!mobileReady)return
+ const el=$('#pocket')
+ if(!el)return
+ const btn=(cmd,i,n,attrs='')=>`<button data-action="${cmd}" ${attrs}>${icon(i,22)}<span>${n}</span></button>`
+ const active=({compare:'cases',stats:'cases',history:'saved',notes:'saved',tour:'guide'})[page]||page
+ const on=record&&saved.has(record.id)
+ document.body.classList.toggle('reading',!!record)
+ el.setAttribute('aria-label',record?'阅读工具':'快捷导航')
+ el.innerHTML=record?`<div class="readProgress" aria-hidden="true"></div>${btn('back','back','返回')}${btn('contents','toc','目录','aria-haspopup="dialog"')}${btn('font','font','字号','aria-haspopup="dialog"')}${btn('bookmarkHere','bookmark',on?'已收藏':'收藏',`aria-pressed="${!!on}"`)}${btn('share','share','分享')}`:
+ [['home','home','首页'],['guide','chat','问答'],['laws','book','法规'],['cases','ship','案例'],['saved','bookmark','收藏']].map(([key,i,n])=>`<a href="#/${key}" ${active===key?'aria-current="page"':''}>${icon(i,22)}<span>${n}</span></a>`).join('')
+ if(record)applyType()
+}
+function noteScroll(){
+ const y=window.scrollY
+ if(currentVisit)currentVisit.offset=y
+ if(scrollJob||!compact.matches)return
+ scrollJob=requestAnimationFrame(()=>{
+  scrollJob=0
+  const progress=$('.readProgress'),text=$('article.text')
+  if(progress&&text){
+    const end=text.getBoundingClientRect().bottom+window.scrollY-window.innerHeight+80
+    progress.style.transform='scaleX('+Math.max(0,Math.min(1,window.scrollY/Math.max(1,end)))+')'
+  }
+  document.body.classList.toggle('pastTop',window.scrollY>Math.max(540,window.innerHeight))
+ })
+}
+function showSheet(title,body,kind){
+ dialog.className='sheet '+kind
+ dialog.innerHTML=`<div class="qTop"><h2 id="dialogtitle">${title}</h2><button data-action="close" aria-label="关闭">${icon('close',23)}</button></div>${body}`
+ dialog.showModal()
+ dialog.scrollTop=0
+}
+function filterSummary(){
+ const labels=$$('.listTop [data-origin][aria-pressed="true"],.listTop [data-filter][aria-pressed="true"]').filter(e=>e.dataset.origin||e.dataset.filter).map(e=>e.textContent)
+ for(const s of $$('.sort select'))if(s.value)labels.push(s.value)
+ return labels
+}
+function syncFilters(){
+ if(!mobileReady)return
+ const a=$('#filterLabel')
+ if(!a)return
+ const labels=filterSummary()
+ const bits=labels.map(html).join(' · ')
+ a.innerHTML=bits?`<button data-action="clearFilters" aria-label="清除筛选，保留关键词">${bits}${icon('close',16)}</button>`:''
+ $('#filterBtn').setAttribute('aria-pressed',String(!!labels.length))
+}
+function filters(){
+ const section=(selector,key,title)=>{const options=$$(selector)
+  return options.length?`<fieldset><legend>${title}</legend><div class="choices">${options.map(el=>`<label><input type="radio" name="${key}" value="${html(el.dataset.filter||el.dataset.origin||'')}" ${el.getAttribute('aria-pressed')==='true'?'checked':''}><span>${html(el.textContent)}</span></label>`).join('')}</div></fieldset>`:''
+ }
+ const selects=$$('.sort select').map(el=>`<label class="selectLine">${el.id==='area'?'事发水域':'排序方式'}<select name="${el.id}">${[...el.options].map(o=>`<option value="${html(o.value)}" ${o.selected?'selected':''}>${html(o.textContent)}</option>`).join('')}</select></label>`).join('')
+ showSheet(page==='cases'?'筛选与排序':'筛选资料',`<form id="filterPanel"><div class="sheetBody">${section('.listTop [data-origin]','by','按来源查找')}${section('.listTop [data-filter]','f','资料分类')}${selects}
+ ${$('#szOnly')?`<label class="localPick"><input type="checkbox" name="sz" value="1" ${$('#szOnly').getAttribute('aria-pressed')==='true'?'checked':''}>只看深圳海事</label>`:''}
+ </div><div class="sheetActions"><button type="button" data-action="clearFilters">重置筛选</button><button type="submit" class="primary">查看结果</button></div></form>`,'filters')
+ $('#filterPanel').onsubmit=e=>{
+  e.preventDefault()
+  applyFilters(new FormData(e.currentTarget))
+ }
+}
+function applyFilters(data){
+ const next=new URLSearchParams(params)
+ for(const field of ['sz','by','f','sort','area']){
+   const val=data?.get(field)
+   if(val)next.set(field,val);else next.delete(field)
+ }
+ if(dialog.open)dialog.close()
+ const dest='#/'+page+(next.size?'?'+next:'')
+ if(dest===location.hash){window.scrollTo(0,0);return}
+ go(dest)
+}
+function contents(){
+ const nodes=$$('article.text h1, article.text h2, .provisions>section, .timeline>section, article.text .scopeText, article.text .notes, .rail .source, .rail .related')
+ const label=node=>{
+  if(node.matches('h1'))return '回到篇首'
+  if(node.matches('.scopeText'))return node.querySelector('.under')?'资料来源与适用范围':'适用范围'
+  if(node.matches('.source'))return node.querySelector('h3').textContent
+  if(node.matches('.related'))return node.querySelector('h3').textContent
+  if(node.matches('.notes'))return '我的研读笔记'
+  if(node.matches('section'))return node.querySelector('h3').lastChild.textContent
+  return node.textContent
+ }
+ const active=nodes.reduce((k,node,i)=>node.getBoundingClientRect().top<innerHeight*.33?i:k,0)
+ showSheet('本篇目录',`<div class="sheetBody tocItems">${nodes.map((node,i)=>`<button type="button" data-jump="${i}" class="${node.matches('section')?'subItem':''}" ${active===i?'aria-current="location"':''}>${html(label(node))}${icon('next',17)}</button>`).join('')}</div>`,'contents')
+ const cur=dialog.querySelector('[aria-current]')
+ if(cur)cur.scrollIntoView({block:'nearest'})
+ for(const b of $$('#dialog [data-jump]'))b.onclick=()=>{
+   const target=nodes[Number(b.dataset.jump)]
+   dialog.close()
+   if(target.matches('.notes'))target.open=true
+   if(target.matches('h1'))window.scrollTo(0,0)
+   else target.scrollIntoView({block:'start'})
+   target.setAttribute('tabindex','-1');target.focus({preventScroll:true})
+ }
+}
+function applyType(){
+ let size=getLocal('textSize',1)
+ if(![0,1,2].includes(size))size=1
+ document.body.dataset.font=['standard','medium','large'][size]
+ return size
+}
+function fontChooser(){
+ const size=applyType()
+ showSheet('正文字号',`<div class="sheetBody"><div class="sizes">${['标准','稍大','大字'].map((n,i)=>`<button style="font-size:${16+i*2}px" data-type="${i}" aria-pressed="${size===i}">${n}</button>`).join('')}</div><p>仅保存在当前浏览器，下一篇沿用。</p></div>`,'textSize')
+ for(const btn of $$('#dialog [data-type]'))btn.onclick=()=>{
+   const anchor=$$('article.text h1, article.text h2, article.text p, article.text h3, article.text li, .rail').find(e=>e.getBoundingClientRect().bottom>12)
+   const top=anchor?.getBoundingClientRect().top
+   putLocal('textSize',Number(btn.dataset.type));dialog.close();applyType()
+   if(anchor&&window.scrollY>20)window.scrollBy(0,anchor.getBoundingClientRect().top-top)
+ }
+}
+function sourcePermalink(c){
+ const num=params.get('article')
+ return 'https://01lovesyou.github.io/-maritime-knowledge-/'+path(c)+(provision(c,num)>=0?'?article='+num:'')
+}
+async function shareReading(){
+ const c=lookup(main.dataset.record)
+ if(!c)return
+ const url=sourcePermalink(c)
+ if(navigator.share){
+   try{await navigator.share({title:c.name||c.title,url});return}
+   catch(e){if(e.name==='AbortError')return}
+ }
+ $('article.text [data-action="copy"]').click()
+}
+function positionHomeSearch(){
+ const box=$('.homeSearch'),vv=window.visualViewport
+ if(!box||!vv||vv.scale!==1||!compact.matches||!box.contains(document.activeElement))return
+ const pos=box.getBoundingClientRect()
+ if(vv.height<600&&(pos.top-vv.offsetTop>70||pos.top<vv.offsetTop))
+   window.scrollTo(0,Math.max(0,window.scrollY+pos.top-vv.offsetTop-14))
+}
+function bindViewport(){
+ if(!mobileReady)return
+ try{history.scrollRestoration='manual'}catch{}
+ window.addEventListener('scroll',noteScroll,{passive:true})
+ window.addEventListener('resize',noteScroll,{passive:true})
+ const updateKeyboard=()=>{
+   const editing=document.activeElement?.matches('input,textarea')&&compact.matches
+   document.body.classList.toggle('typing',!!editing)
+   const vv=window.visualViewport
+   if(vv&&editing&&vv.scale===1){
+     document.documentElement.style.setProperty('--viewHeight',vv.height+'px')
+     document.documentElement.style.setProperty('--viewTop',vv.offsetTop+'px')
+     if(page==='home')requestAnimationFrame(positionHomeSearch)
+   }
+ }
+ document.addEventListener('focusin',updateKeyboard)
+ document.addEventListener('focusout',()=>requestAnimationFrame(updateKeyboard))
+ if(window.visualViewport){
+   visualViewport.addEventListener('resize',updateKeyboard)
+   visualViewport.addEventListener('scroll',updateKeyboard)
+ }
+ dialog.addEventListener('close',()=>{if(!dialog.open)dialog.className=''})
+}
+bindViewport()
+
+
 function header(){
  let active=({case:'cases',law:'laws',exercise:'learn',compare:'cases',answer:'guide',term:'glossary',ruling:'courts',tour:'guide',sim:'learn',stats:'cases',risk:'learn'})[page]||page;
- mast.innerHTML=`<div class="wrap bar">${brand}<nav id="nav">${Object.entries(nav).map(([k,t])=>`<a ${active===k?'aria-current="page"':''} href="#/${k}">${t}</a>`).join('')}</nav><div class="actions">${page!=='home'?`<button aria-label="搜索" data-action="find">${icon('search')}</button>`:''}<a href="#/saved" class="savedLink" aria-label="我的收藏">${icon('bookmark',19)}<span>我的收藏</span></a><i></i><button id="theme" data-action="theme"></button><button id="menu" aria-label="菜单" aria-expanded="false" aria-controls="nav" data-action="menu">${icon('menu',24)}</button></div></div>`
+ mast.innerHTML=`<div class="wrap bar">${brand}${page==='home'?'<span class="mastSign" lang="en">Maritime Atlas</span>':''}<nav id="nav">${Object.entries(nav).map(([k,t])=>`<a ${active===k?'aria-current="page"':''} href="#/${k}">${t}</a>`).join('')}<a class="pocketOnly" href="#/help">遇险求助</a></nav><div class="actions">${page!=='home'?`<button aria-label="搜索" data-action="find">${icon('search')}</button>`:''}<a href="#/saved" class="savedLink" aria-label="我的收藏">${icon('bookmark',19)}<span>我的收藏</span></a><i></i><button id="theme" data-action="theme"></button><button id="menu" aria-label="菜单" aria-expanded="false" aria-controls="nav" data-action="menu">${icon('menu',24)}</button></div></div>`
  theme()
 }
-function searchBox(q='',hero=false){return `<form class="searchbar ${hero?'large':''}" role="search">${icon('search',23)}<input type="search" name="q" maxlength="100" placeholder="搜问题、法规、船名…" autocomplete="off" aria-label="检索资料" value="${html(q)}"><kbd>${/Mac/.test(navigator.platform)?'⌘':'Ctrl'} K</kbd><button type="submit">搜索</button></form>`}
+function searchBox(q='',hero=false){return `<form class="searchbar ${hero?'large':''}" role="search">${icon('search',23)}<input type="search" name="q" enterkeyhint="search" maxlength="100" placeholder="搜问题、法规、船名…" autocomplete="off" aria-label="检索资料" value="${html(q)}"><kbd>${/Mac/.test(navigator.platform)?'⌘':'Ctrl'} K</kbd><button type="submit">搜索</button></form>`}
 function fav(c){let on=saved.has(c.id),s=on?'取消收藏':'收藏';return `<button class="fav" title="${s}" aria-label="${s}${html(c.name||c.title)}" aria-pressed="${on}" data-fav="${c.id}">${icon('bookmark',19)}</button>`}
 function path(c){return `#/${c.kind||(c.name?'law':c.sim?'exercise':'case')}/${c.id}`}
 function badge(c){
@@ -69,10 +291,22 @@ function featureCard(id,i){
 function featureCards(){return (feature?['ever-given','jinhong198-2025']:['sanchi-2018','eastern-star-2015']).map((id,i)=>featureCard(id,i+feature*2)).join('')}
 function smallLaw(c){return `<a class="smallLaw" href="${path(c)}"><span class="smallIcon ${c.category.startsWith('国际')?'intl':''}">${icon(c.category.startsWith('国际')?'globe':'file',21)}</span><div>${html(c.name)}</div>${badge(c)}</a>`}
 function jumpLinks(){return hot.map(t=>`<a href="#/search?q=${encodeURIComponent(t)}">${t}</a>`).join('')}
+function headingFor(id,label){
+ return ({'ask-crew-changes':'记分新旧对照','ask-sz-inspect':'盐田港安检'})[id]||label
+}
 function updateLinks(){
  const entries=(readerData.highlights||[]).filter(([id])=>lookup(id))
  if(!entries.length)return ''
- return `<nav class="updateLinks" aria-label="本期更新"><span>${icon('calendar',17)}<span>${html(readerData.updated)}</span>更新</span>${entries.map(([id,label])=>`<a href="${path(lookup(id))}">${html(label)}</a>`).join('')}</nav>`
+ return `<nav class="updateLinks" aria-label="本期更新"><span>${icon('calendar',17)}<span>${html(readerData.updated)}</span>更新</span>${entries.map(([id,label])=>`<a href="${path(lookup(id))}" aria-label="${html(label)}"><span class="longLabel">${html(label)}</span><span class="shortLabel">${html(headingFor(id,label))}</span></a>`).join('')}</nav>`
+}
+function deferIllustrations(){
+ if(!mobileReady||!('IntersectionObserver' in window))return ()=>{}
+ const observer=new IntersectionObserver(records=>{
+   for(const e of records)if(e.isIntersecting){e.target.classList.remove('later');observer.unobserve(e.target)}
+ },{rootMargin:'480px 0px'})
+ const el=$('#features')
+ if(el){el.classList.add('later');observer.observe(el)}
+ return ()=>observer.disconnect()
 }
 function home(){
  main.innerHTML=`<section class="hero"><div class="water" aria-hidden="true"><img src="ocean.jpg" alt="" fetchpriority="high"><canvas></canvas></div>
@@ -82,6 +316,7 @@ function home(){
  <button id="motion" class="motion"></button></div></section>
  <div class="wrap homeBody">
  ${services()}
+ ${readerShelf()}
  ${updateLinks()}
  <div class="split opening">
  <section>${section('ship','乘船安全图解','放大查看','tour')}${graphic()}</section>
@@ -98,6 +333,9 @@ function home(){
  <section class="topicBlock">${section('wave','安全专题','风险指南','risk')}<div class="topics">${topics.slice(0,4).map((t,i)=>`<a href="#/risk/${i}">${icon(t[0],25)}<div><h3>${t[1]}</h3><p>${t[2]}</p></div></a>`).join('')}</div></section>
  </div>`;
  try{dispose=animateOcean($('.water canvas'),$('#motion'))}catch{$('#motion').hidden=true}
+ const stopMedia=deferIllustrations(),stopWater=dispose
+ dispose=()=>{stopMedia();stopWater?.()}
+ if(currentVisit?.query)$('.large input').value=currentVisit.query
  bindSuggest()
 }
 
@@ -139,7 +377,7 @@ function row(c,short=false,q=''){
  return `<article class="row"><div class="rBody"><a href="${resultPath(c,q)}"><div class="labels">${badge(c)}${stamp(c)}<span>${html(c.kind?c.category:c.name?c.version:c.sim?c.type:c.date+'　·　'+c.area)}</span></div><h3>${html(c.name||c.title)}</h3>${short?'':`<p>${html(c.summary)}</p>`}${excerpt(c,q)}</a></div><div class="tools">${fav(c)}${!short&&c.date?compareBtn(c):''}</div></article>`
 }
 function compareBtn(c){const on=compare.has(c.id);return `<button data-compare="${c.id}" class="tiny" aria-pressed="${on}">${icon(on?'check':'compare',15)}${on?'已选':'对比'}</button>`}
-function comparison(){return compare.size?`<div class="comparebar"><span>已选 ${compare.size} / 3 起案例</span><button data-action="clear">清空</button><button data-action="compare" class="primary">开始对比</button></div>`:''}
+function comparison(){return compare.size&&(page==='case'||page==='cases'||(['saved','shenzhen','search','history'].includes(page)&&visibleItems.some(c=>c.date)))?`<div class="comparebar"><span>已选 ${compare.size} / 3 起案例</span><button data-action="clear">清空</button><button data-action="compare" class="primary">开始对比</button></div>`:''}
 function clean(s){
  return String(s??'').normalize('NFKC').toLowerCase()
  .replace(/[\s“”‘’《》·，。()、\-]/g,'')
@@ -418,6 +656,7 @@ function serviceHit(q,wide=false){
   [/深航通|深航警|航行通告|航行警告|海事通告|航警|禁航|通航通告|航道公告/,'warnings','查深航警与深航通','深圳海事局'],
   [/^深圳(海事局|海事|专题|水域|海事发布|海事局官网)?$/,'shenzhen','浏览深圳海事资料','深圳专题'],
   [/气象|潮汐|潮位|涨潮|预报|天气|风力|风浪|下雨|台风|海况|停航/,'weather','查海区天气与潮汐','深圳市气象局'],
+  [/海事局电话|海事局联系|深圳海事电话|深圳海事联系|政府信息公开/,'about','深圳海事局联系方式与公开文件','深圳海事'],
   [/两船|演示|会遇|模拟|cpa/,'sim','演示两船如何相遇','互动课堂'],
   [/客船图|图解|救生衣|救生圈|逃生通道|驾驶室/,'tour','点读客船安全图解','乘船指南'],
   [/答题|做题|安全课堂|自测|练习/,'learn','安全自测与情景练习','安全课堂'],
@@ -432,6 +671,7 @@ function bindSuggest(){
  function hide(){box.hidden=true;input.setAttribute('aria-expanded','false')}
  function suggest(){
   let q=input.value.trim()
+  if(currentVisit)currentVisit.query=input.value
   if(!q)return hide()
   let hits=catalog.map(c=>[c,score(c,q)]).filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,4)
   const quick=hits.some(([c])=>c.id==='ask-sz-crew-pay')&&payQuery(q)&&!urgentQuery(clean(q).replace(/求助|报警/g,''))?'':serviceHit(q)
@@ -439,9 +679,19 @@ function bindSuggest(){
   box.innerHTML=quick+hits.map(([c])=>`<a class="match" href="${resultPath(c,q)}">${badge(c)}<span>${html(c.name||c.title)}</span></a>`).join('')+`<a class="allResults" href="#/search?q=${encodeURIComponent(q)}">查看全部搜索结果</a>`;
   box.hidden=false;input.setAttribute('aria-expanded','true')
  }
- input.oninput=suggest;input.onfocus=suggest
+ input.oninput=e=>{if(!e?.isComposing)suggest()}
+ input.oncompositionend=suggest
+ input.onfocus=()=>{
+   suggest()
+   if(compact.matches&&window.visualViewport)requestAnimationFrame(positionHomeSearch)
+ }
  const wrap=$('.homeSearch')
- wrap.onfocusout=e=>{if(!wrap.contains(e.relatedTarget))hide()}
+ wrap.onfocusout=e=>{if(e.relatedTarget&&!wrap.contains(e.relatedTarget))hide()}
+ box.onmousedown=e=>{if(e.button===0&&e.target.closest('a'))e.preventDefault()}
+ const outside=e=>{if(!wrap.contains(e.target))hide()}
+ document.addEventListener('pointerdown',outside,true)
+ const before=dispose
+ dispose=()=>{document.removeEventListener('pointerdown',outside,true);before?.()}
  wrap.onkeydown=e=>{
   if(e.key==='Escape'){input.focus();hide();return}
   if(box.hidden||!['ArrowDown','ArrowUp'].includes(e.key))return
@@ -486,14 +736,24 @@ function listing(){
  cases:'收录 '+cases.length+' 起有公开来源的水上事故。可选择 2 至 3 起事故并排对比。'
  }
  const note=isFav||isHistory?`保存在当前浏览器中。 <a class="notesEntry" href="#/notes">研读笔记</a> ${isHistory&&historyIds.size?`<button class="erase" data-action="erase">清除阅读记录</button>`:''} <a href="#/${isFav?'history':'saved'}">${isFav?'阅读记录':'我的收藏'}</a>`:textByPage[page]||'可以输入问题、船名、法规条号或术语。多个关键词请用空格分隔。';
- frame(titles[page],note,`${localPage?szIntro():publicIntro()}<div class="listTop">${searchBox(params.get('q')||'')}
+ frame(titles[page],note,`<div id="listExtras">${localPage?szIntro():publicIntro()}</div><div class="listTop">${searchBox(params.get('q')||'')}
  ${localPage?szSourceTabs(provenance):''}
- <div class="pills">${canChoose?`<button id="szOnly" class="chip filterSZ" aria-pressed="${onlyLocal}">${icon('pin',15)}只看深圳海事</button>`:''}${[canChoose?'全部类别':'全部',...cats].map((s,i)=>`<button data-filter="${i?s:''}" class="chip" aria-pressed="${i?s===f:!f}">${s}</button>`).join('')}</div></div>
+ <div class="pills filterLine"><button class="pocketOnly" type="button" aria-haspopup="dialog" id="filterBtn" data-action="filters">${icon('filter',18)}${isCase?'筛选与排序':'筛选'}</button><span id="compactCount" class="pocketOnly" aria-hidden="true"></span>${canChoose?`<button id="szOnly" class="chip filterSZ" aria-pressed="${onlyLocal}">${icon('pin',15)}只看深圳海事</button>`:''}${[canChoose?'全部类别':'全部',...cats].map((s,i)=>`<button data-filter="${i?s:''}" class="chip" aria-pressed="${i?s===f:!f}">${s}</button>`).join('')}</div><div class="pocketOnly" id="filterLabel"></div></div>
  <div class="sort"><span id="count" aria-live="polite"></span>${isCase?`<label><select id="area" aria-label="水域">${options(cases.map(c=>c.area),a,'全部水域')}</select>${icon('down',16)}</label><label><select id="sort" aria-label="排序">${options(['时间从近到远','时间从早到晚','相关度优先'],sort,'深圳优先')}</select>${icon('down',16)}</label>`:''}<button class="tiny" data-action="export">导出目录</button></div><div id="urgent"></div><div id="list" class="list"></div><div id="precision"></div><div id="comparebar"></div>`,'listpage')
+ if(mobileReady){
+   $('.listpage .intro p').id='listDescription'
+   if(isFav||isHistory)$('.listpage').classList.add('personal')
+   else {
+    const label=localPage?'海事服务':isCase?'统计与工具':isNew&&page!=='courts'?'更多服务':'查阅说明'
+    $('.intro h1').insertAdjacentHTML('afterend',`<button id="moreTools" class="pocketOnly" aria-expanded="false" aria-controls="listDescription listExtras" data-action="extra">${label}${icon('down',17)}</button>`)
+   }
+ }
  const input=$('.searchbar input');
  if(localPage)input.placeholder='查深圳海事资料，如大鹏湾、休闲船舶、前海登记';
  if(isLaw||isNew||isCase)input.placeholder=({laws:'搜索法规名称、条号或关键词',courts:'搜索案由、争议焦点或法院',guide:'搜索乘船或船员问题，如“船员欠薪”',glossary:'搜索术语或缩写，如 AIS、搁浅',cases:'搜索事故、船名或水域'})[page];
+ if(compact.matches)input.placeholder=({shenzhen:'深圳海事资料',guide:'问题或关键词',laws:'法规、条号或关键词',cases:'事故、船名或水域',glossary:'中文或英文缩写',courts:'案由、焦点或法院'})[page]||'问题、法规、船名…'
  const refresh=()=>{
+ syncFilters();
  let q=input.value;
  const scope=pool.filter(c=>(!onlyLocal||c.sz)&&(!provenance||c.sz===provenance)&&(!f||f===category(c))&&(!a||!isCase||c.area===a))
  const matches=term=>scope.map(c=>({c,s:score(c,term)})).filter(o=>o.s>=0)
@@ -512,6 +772,7 @@ function listing(){
  visibleItems=items.map(o=>o.c)
  $('#urgent').innerHTML=broad?`<p class="precision fallbackNote">当前范围没有匹配的深圳资料。以下为全库中与「${html(broad)}」有关的内容，请留意适用地区和原始出处。</p>`:shortcut
  $('#count').textContent=broad?`全库相关资料 ${items.length} 条`:`${shortcut?'1 个快捷入口 · ':''}共 ${items.length} 条资料`
+ if(mobileReady)$('#compactCount').textContent=(broad?'相关 ':'')+items.length+' 条'
  const alternative=(isSearch&&!onlyLocal)||!q?'':`<a href="#/search?q=${encodeURIComponent(q)}">在全站搜索「${html(q)}」</a>`
  $('#list').innerHTML=items.map(o=>row(o.c,false,broad||q)).join('')||(shortcut&&isSearch?'':`<div class="empty">${icon(isFav?'bookmark':'search',32)}<h3>${!pool.length?isFav?'还没有收藏':'还没有阅读记录':'没有找到匹配的资料'}</h3>${!pool.length?'<a href="#/cases">浏览事故复盘</a>':'<button data-action="reset">清除关键词和筛选条件</button>'}${alternative}${isSearch?'<div class="keywords">'+jumpLinks()+'</div>':''}</div>`)
  $('[data-action=export]').disabled=!items.length;$('#comparebar').innerHTML=comparison();
@@ -525,18 +786,23 @@ function listing(){
 
  const refilter=()=>{
  for(let [k,v] of Object.entries({f,area:a,q:input.value,sort,sz:onlyLocal?'1':'',by:provenance}))if(v)params.set(k,v);else params.delete(k)
- try{history.replaceState(null,'','#/'+page+(params.size?'?'+params:''))}catch{}
+ try{history.replaceState(history.state,'','#/'+page+(params.size?'?'+params:''))}catch{}
  refresh()
  }
  if(canChoose)$('#szOnly').onclick=e=>{onlyLocal=!onlyLocal;e.currentTarget.setAttribute('aria-pressed',String(onlyLocal));refilter()}
  for(const b of $$('[data-origin]'))b.onclick=()=>{provenance=b.dataset.origin;for(const other of $$('[data-origin]'))other.setAttribute('aria-pressed',other===b);refilter()}
- input.oninput=refilter;
+ input.oninput=e=>{
+   if(e?.isComposing)return
+   refilter()
+   if(compact.matches&&window.scrollY&&input.getBoundingClientRect().top<0)window.scrollTo(0,0)
+ }
+ input.addEventListener('compositionend',()=>{if(compact.matches&&window.scrollY&&input.getBoundingClientRect().top<0)window.scrollTo(0,0);refilter()})
  for(let b of $$('[data-filter]'))b.onclick=()=>{f=b.dataset.filter;for(let a of $$('[data-filter]'))a.setAttribute('aria-pressed',a===b);refilter()}
  if(isCase){$('#area').onchange=e=>{a=e.target.value;refilter()};$('#sort').onchange=e=>{sort=e.target.value;refilter()}}
  refresh();
 }
 const topicLink=t=>`<a class="keyword" href="#/search?q=${encodeURIComponent(t)}">${html(t)}</a>`
-function source(c){return c.url?`<aside class="box source">${c.sz?`<h3>查阅提示</h3>`:`<h3>资料来源</h3><p>${html(c.source)}</p>${ext(c.url,c.date?'查阅事故资料':c.id==='ship-cleaning'?'查阅标准信息':c.category.startsWith('国际')?'查阅官方资料':'阅读法规原文','primary')}`}${sourceExtras(c)}${c.extra?ext(c.extra[1],html(c.extra[0]),'altlink'):''}${c.id==='mlc'?ext(orgLinks[10][1],'外交部条约库 · 缔约信息','altlink'):''}<small>${c.id==='mlc'?'首个链接为历史参考。含 2022 年修正案的中文本在国际劳工组织网站，部分网络可能限制访问。':c.name?'条文要点为中文导读。适用版本、修正案及施行日期请以正式文件为准。':'经过据公开资料整理。复盘问题和延伸阅读用于学习，不代表调查结论或责任认定。'}</small></aside>`:'<aside class="box"><h3>教学情景</h3><p>由原库练习材料改编，用于讨论。情节与船名不作为真实事故记录。</p></aside>'}
+function source(c){return c.url?`<aside class="box source">${c.sz?`<h3>查阅提示</h3>`:`<h3>资料来源</h3><p>${html(c.source)}</p>${ext(c.url,c.date?'查阅事故资料':c.id==='ship-cleaning'?'查阅标准信息':c.category.startsWith('国际')?'查阅官方资料':'阅读法规原文','primary')}`}${sourceExtras(c)}${c.extra&&c.id!=='sz-navigation'?ext(c.extra[1],html(c.extra[0]),'altlink'):''}${c.id==='mlc'?ext(orgLinks[10][1],'外交部条约库 · 缔约信息','altlink'):''}<small>${c.id==='mlc'?'首个链接为历史参考。含 2022 年修正案的中文本在国际劳工组织网站，部分网络可能限制访问。':c.name?'条文要点为中文导读。适用版本、修正案及施行日期请以正式文件为准。':'经过据公开资料整理。复盘问题和延伸阅读用于学习，不代表调查结论或责任认定。'}</small></aside>`:'<aside class="box"><h3>教学情景</h3><p>由原库练习材料改编，用于讨论。情节与船名不作为真实事故记录。</p></aside>'}
 function passage(c,t,s,i,selected){
  const page=c.pointPages?.[i]
  const locate=page?ext(c.url+'#page='+page,'原文第 '+page+' 页','under originalPage'):''
@@ -572,7 +838,7 @@ function detail(c){
 function comparePage(){
  let data=[...new Set((params.get('ids')||'').split(','))].map(lookup).filter(c=>c?.date).slice(0,3)
  if(data.length<2)return missing()
- frame('案例对比','按事故时间、环境与复盘问题对照研读。移动端可左右滑动表格。对比选择保存在本浏览器。',`<div class="compareTable box"><table><tbody>${[['案例',c=>`<a href="${path(c)}">${html(c.title)}</a>`],['发生日期',c=>c.date],['水域',c=>html(c.location)],['类型',c=>badge(c)],['经过',c=>html(c.summary)],['复盘思考',c=>c.lessons.map(html).join('<br><br>')],['关联法规',c=>c.laws.map(id=>`<a href="${path(lookup(id))}">${html(lookup(id).name)}</a>`).join('<br>')]].map(([title,fn])=>`<tr><th>${title}</th>${data.map(c=>`<td>${fn(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="buttons"><a href="#/cases">返回案例库</a><button class="primary" data-action="print">打印对比</button></div>`)
+ frame('案例对比','按日期、水域和经过逐项对读。对比选择保存在当前浏览器。',`<div class="compareTable box"><table><tbody>${[['案例',c=>`<a href="${path(c)}">${html(c.title)}</a>`],['发生日期',c=>c.date],['水域',c=>html(c.location)],['类型',c=>badge(c)],['经过',c=>html(c.summary)],['复盘思考',c=>c.lessons.map(html).join('<br><br>')],['关联法规',c=>c.laws.map(id=>`<a href="${path(lookup(id))}">${html(lookup(id).name)}</a>`).join('<br>')]].map(([title,fn])=>`<tr><th scope="row">${title}</th>${data.map((c,i)=>`<td><span class="indexKey" aria-label="案例${i+1}">${String.fromCharCode(65+i)}</span><div>${fn(c)}</div></td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="buttons"><a href="#/cases">返回案例库</a><button class="primary" data-action="print">打印对比</button></div>`)
 }
 
 
@@ -619,17 +885,20 @@ function stats(){
  frame('数据分析','统计范围仅限本库收录的资料，不代表实际事故率或全国趋势。选择图表中的项目即可查看对应条目。',`<div class="counts">${[['典型案例',cases.length,'cases'],['法规与公约',laws.length,'laws'],['安全专题',topics.length,'risk'],['已读资料',historyIds.size,'history']].map(([s,n,k])=>`<a class="box" href="#/${k}"><strong>${n}</strong>${s}</a>`).join('')}</div><div class="statGrid"><div><section class="box"><h2>事故类型</h2>${statRows(cases,'type')}</section><section class="box"><h2>法规类别</h2>${statRows(laws,'category')}</section></div><section class="box"><h2>事发水域</h2>${statRows(cases,'area')}</section></div>`)
 }
 function about(){
- frame('关于知识库','供乘船出行者、滨海游客和海事从业者查阅的独立中文知识库。',`<article class="text box"><h2>深圳海事资料</h2><p>深圳海事知识库是独立公益项目，与深圳海事局无隶属关系。优先采用深圳海事局及所属单位的公开发布。官网收录的文件仍按制定机关和法定地域适用，局方答复注明原刊载平台。未找到深圳版本的内容保留原始权威来源。</p><div class="keywords"><a href="#/shenzhen">深圳专题</a>${links(szServices.slice(3))}</div><h2>收录与更新</h2><p>本版整理于 ${readerData.updated}，收录 ${laws.length} 项法律法规、公约及标准，${cases.length} 起典型事故、${courts.length} 件司法案例、${guides.length} 个公众问答及 ${terms.length} 条术语。内容按主题选编，未与主管机关数据库实时同步。国际公约部分链接为官方介绍或出版信息。</p><h2>如何查证</h2><p>法规详情页列出条文导读、版本说明与来源。请在办理业务或作出专业判断前核对官方现行文本。事故资料优先链接调查报告，部分采用公开通报或转载。案例插图为 AI 生成的情景示意图，实际经过请查阅原始报告。</p><p>情景推演由原库教学素材改编，不计入事故样本。风险指南用于学习，实际航行应遵循主管机关发布的信息、适用规则和本船安全管理体系。</p><h2>资料入口</h2><div class="keywords">${links(orgLinks)}</div><h2>离线阅读</h2><p>${standalone?'你正在使用已保存的互动版。':'可在出发前保存互动版或轻量文字版，方便途中查阅。'} <a href="#/offline">${standalone?'查看离线说明':'选择下载版本'}</a></p><h2>本机数据</h2><p>检索在本地完成，收藏、笔记、浏览记录和学习进度只保存在当前浏览器。更换设备或清理网站数据后不会同步。</p></article>`)
+ frame('关于知识库','供乘船出行者、滨海游客和海事从业者查阅的独立中文知识库。',`<article class="text box"><h2>深圳海事资料</h2><p>深圳海事知识库是独立公益项目，与深圳海事局无隶属关系。优先采用深圳海事局及所属单位的公开发布。官网收录的文件仍按制定机关和法定地域适用，局方答复注明原刊载平台。未找到深圳版本的内容保留原始权威来源。</p><div class="keywords"><a href="#/shenzhen">深圳专题</a>${ext(szServices[3][1],'深圳海事局官网')}</div><section class="officialDesk" id="office"><h3>联系深圳海事局</h3><p>${ext(szServices[4][1],'部门与分支机构联系方式','under')} 页面若为空，可查看${ext(szServices[3][1],'官网页尾','under')}公布的 24 小时值班电话 <a href="tel:075583797011">0755-83797011</a>。水上遇险请拨 <a href="tel:12395">12395</a>。</p><h3>查询公开文件</h3><p>${ext(szServices[5][1],'政府信息公开目录','under')} 若只显示栏目，可从${ext(szServices[3][1],'深圳海事局首页','under')}的“政府信息公开”进入对应栏目，也可在<a href="#/shenzhen">深圳专题</a>查找已收录的文件。</p></section><h2>收录与更新</h2><p>本版整理于 ${readerData.updated}，收录 ${laws.length} 项法律法规、公约及标准，${cases.length} 起典型事故、${courts.length} 件司法案例、${guides.length} 个公众问答及 ${terms.length} 条术语。内容按主题选编，未与主管机关数据库实时同步。国际公约部分链接为官方介绍或出版信息。</p><h2>如何查证</h2><p>法规详情页列出条文导读、版本说明与来源。请在办理业务或作出专业判断前核对官方现行文本。事故资料优先链接调查报告，部分采用公开通报或转载。案例插图为 AI 生成的情景示意图，实际经过请查阅原始报告。</p><p>情景推演由原库教学素材改编，不计入事故样本。风险指南用于学习，实际航行应遵循主管机关发布的信息、适用规则和本船安全管理体系。</p><h2>资料入口</h2><div class="keywords">${links(orgLinks)}</div><h2>离线阅读</h2><p>${standalone?'你正在使用已保存的互动版。':'可在出发前保存互动版或轻量文字版，方便途中查阅。'} <a href="#/offline">${standalone?'查看离线说明':'选择下载版本'}</a></p><h2>本机数据</h2><p>检索在本地完成，收藏、笔记、浏览记录和学习进度只保存在当前浏览器。更换设备或清理网站数据后不会同步。</p></article>`)
 }
 function missing(){frame('未找到资料','该条目暂时无法打开。','<a class="primary" href="#/home">返回首页</a>')}
 function go(hash){if(location.hash===hash)render();else location.hash=hash}
 function render(top=true){
+ visitPage()
+ delete main.dataset.record
  if(dialog.open)dialog.close();mast.classList.remove('expanded');
  if(dispose){dispose();dispose=null}
  if(dialog.open)dialog.close()
  let [route,query]=location.hash.replace(/^#\/?/,'').split('?'), [p,id]=route.split('/')
  params=new URLSearchParams(query);page=({regs:'laws',regulations:'laws',learning:'learn',emergency:'help',ai:'search'})[p]||p||'home';
  document.body.classList.toggle('home',page==='home')
+ if(mobileReady)document.body.classList.remove('typing')
  document.title=page==='home'?'深圳海事知识库 · Maritime Atlas':(titles[page]||'资料')+' · 海事知识库'
  header();
  if(['shenzhen','laws','cases','search','saved','history','guide','courts','glossary'].includes(page))listing()
@@ -641,13 +910,30 @@ function render(top=true){
  else if(page==='sim')simulator()
  else (({__proto__:null,home,risk,stats,learn,about,compare:comparePage})[page]||missing)(id)
  $('footer').innerHTML=`<div class="wrap"><div class="footLinks">${brand}<div><a href="#/help">水上遇险</a><a href="#/risk">风险指南</a><a href="#/stats">数据分析</a><a href="#/history">阅读记录</a><a href="directory.html" class="plainLink">文字版</a><a href="#/offline">${standalone?'离线说明':'离线下载'}</a><a href="#/about">关于本站</a></div></div><div class="disclaimer">深圳海事知识库为独立公益项目，非政府网站。插图为 AI 示意，法规和通航信息请以主管机关发布的正式文本为准。</div></div>`
- if(top){
+ dock(lookup(main.dataset.record))
+ if(compact.matches&&main.dataset.record){
+   const tags=$('article.text>.keywords'),notes=$('article.text>.notes')
+   if(tags&&notes)notes.before(tags)
+ }
+ if(mobileReady&&compact.matches&&currentVisit){
+    if(currentVisit.extras&&$('#moreTools')){$('.listpage').classList.add('expanded');$('#moreTools').setAttribute('aria-expanded','true')}
+    if(page==='home'&&currentVisit.question!=null){
+      $$('.faqList details').forEach((item,i)=>{item.open=currentVisit.question===i})
+    }
+ }
+ if(top&&returnPosition!==null&&mobileReady){
+   const y=returnPosition
+   window.scrollTo(0,y)
+   main.focus({preventScroll:true})
+ }else if(top){
    const target=page==='law'&&params.has('article')&&main.querySelector('#located')
    if(target?.scrollIntoView){target.focus({preventScroll:true});target.scrollIntoView({block:'start'})}
    else {window.scrollTo(0,0);if(location.hash)main.focus({preventScroll:true})}
  }
+ if(mobileReady)noteScroll()
 }
 function finder(){
+ dialog.className='searchModal'
  dialog.innerHTML=`<div class="qTop"><h2 id="dialogtitle">全站检索</h2><button aria-label="关闭" data-action="close">${icon('close')}</button></div>${searchBox()}<div id="matches"></div>`
  dialog.showModal();let input=$('#dialog input');input.focus()
  input.oninput=()=>{let q=input.value.trim();let matches=catalog.map(c=>[c,score(c,q)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||Number(!!b[0].date)-Number(!!a[0].date)).slice(0,6)
@@ -658,7 +944,7 @@ function exportList(){
  const exported=page==='notes'?visibleItems.map(c=>({title:c.name||c.title,note:getLocal('notes-'+c.id,''),source:c.url||''})):visibleItems;const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(exported,null,2)],{type:'application/json'}));link.download='海事知识库-'+titles[page]+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
 }
 document.addEventListener('submit',e=>{if(!e.target.matches('.searchbar'))return;e.preventDefault();const q=e.target.elements.q.value.trim()
- if(!dialog.open&&page!=='home'){e.target.elements.q.dispatchEvent(new Event('input'));e.target.elements.q.blur();$('#count').scrollIntoView({block:'nearest'});return}
+ if(!dialog.open&&page!=='home'){e.target.elements.q.dispatchEvent(new Event('input'));e.target.elements.q.blur();if(compact.matches)window.scrollTo(0,0);else $('#count').scrollIntoView({block:'nearest'});return}
  go('#/search?q='+encodeURIComponent(q))})
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button,a')
@@ -667,7 +953,32 @@ document.addEventListener('click',async e=>{
  if(b.matches('.skip')){e.preventDefault();main.focus();return}
  if(b.hash&&b.hash===location.hash&&!b.target){e.preventDefault();render();return}
  const d=b.dataset;
+ if(d.audience!==undefined){
+   audience=Number(d.audience)
+   if(currentVisit)currentVisit.audience=audience
+   for(const t of $$('[data-audience]'))t.setAttribute('aria-pressed',String(t===b))
+   $('#scenario').innerHTML=topicRows()
+ }
  if(d.action)switch(d.action){
+  case 'back':navBack();break;
+  case 'contents':contents();break;
+  case 'font':fontChooser();break;
+  case 'share':await shareReading();break;
+  case 'bookmarkHere':{
+   $('article.text .fav').click()
+   const on=saved.has(main.dataset.record)
+   b.setAttribute('aria-pressed',String(on));b.querySelector('span').textContent=on?'已收藏':'收藏'
+   break
+  }
+  case 'top':window.scrollTo(0,0);main.focus({preventScroll:true});break;
+  case 'filters':filters();break;
+  case 'clearFilters':applyFilters();break;
+  case 'extra':{
+   const on=$('.listpage').classList.toggle('expanded')
+   b.setAttribute('aria-expanded',String(on))
+   if(currentVisit)currentVisit.extras=on
+   break
+  }
   case 'erase':if(confirm('清除本浏览器的阅读记录？收藏和笔记会保留。')){historyIds.clear();putLocal('history',[]);render(false)}break;
   case 'theme':night=!night;theme();putLocal('night',night);break;
   case 'menu':b.setAttribute('aria-expanded',mast.classList.toggle('expanded'));break;
@@ -682,8 +993,7 @@ document.addEventListener('click',async e=>{
   case 'copy':{
    const c=lookup(main.dataset.record)
    if(c){
-    const num=params.get('article')
-    const share='https://01lovesyou.github.io/-maritime-knowledge-/'+path(c)+(provision(c,num)>=0?'?article='+num:'');
+    const share=sourcePermalink(c)
     try{await navigator.clipboard.writeText(share);toast('已复制线上资料链接')}catch{prompt('复制线上资料链接',share)}
    }
    break
@@ -693,6 +1003,10 @@ document.addEventListener('click',async e=>{
  if(d.fav){
    let id=d.fav;if(saved.has(id))saved.delete(id);else saved.add(id)
    toast(saved.has(id)?'已加入我的收藏':'已取消收藏');putLocal('saved',[...saved]);
+   if($('[data-action=bookmarkHere]')&&mobileReady){
+     const btn=$('[data-action=bookmarkHere]')
+     btn.setAttribute('aria-pressed',String(saved.has(id)));btn.querySelector('span').textContent=saved.has(id)?'已收藏':'收藏'
+   }
    if(page==='saved')render(false);else{const key=b.matches(':focus-visible');const parent=b.parentElement;b.outerHTML=fav(lookup(id));if(key)parent.querySelector('.fav')?.focus({preventScroll:true})}
  }
  if(d.compare){
@@ -708,6 +1022,12 @@ document.addEventListener('keydown',e=>{
 })
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
 window.addEventListener('hashchange',()=>render())
+if(mobileReady){
+ $('#toTop').innerHTML=icon('up',23)
+ document.addEventListener('toggle',e=>{
+   if(e.target.matches('.faqList details')&&currentVisit)currentVisit.question=$$('.faqList details').findIndex(el=>el.open)
+ },true)
+}
 render()
 
 
