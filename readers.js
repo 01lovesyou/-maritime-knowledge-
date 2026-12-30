@@ -98,6 +98,9 @@ const readerData={
    "scope": "深圳海域",
    "laws": [
     "sz-safety"
+   ],
+   "relatedIds": [
+    "ask-yacht-type"
    ]
   },
   {
@@ -283,6 +286,9 @@ const readerData={
    "laws": [
     "sz-navigation",
     "sz-safety"
+   ],
+   "relatedIds": [
+    "ask-yacht-electronic"
    ]
   },
   {
@@ -369,6 +375,9 @@ const readerData={
    "laws": [
     "sz-safety",
     "sz-leisure-operation"
+   ],
+   "relatedIds": [
+    "ask-yacht-type"
    ]
   },
   {
@@ -1030,7 +1039,11 @@ const readerData={
     "溺水"
    ],
    "source": "湖南省应急管理厅",
-   "url": "https://yjt.hunan.gov.cn/yjt/tszt/xczl/aqzs/202310/t20231010_31658076.html"
+   "url": "https://yjt.hunan.gov.cn/yjt/tszt/xczl/aqzs/202310/t20231010_31658076.html",
+   "backup": [
+    "深圳市文化广电旅游体育局 · 岸上施救注意事项",
+    "https://wtl.sz.gov.cn/gkmlpt/content/11/11291/post_11291925.html"
+   ]
   },
   {
    "id": "ask-sz-crew-pay",
@@ -1364,6 +1377,9 @@ const readerData={
      "为什么会见到两种说法",
      "交通运输部令 2026 年第 16 号将第十八条中的年龄上限由 65 周岁调至 66 周岁。若手中证书载明的到期日更早，换证前请向发证机关核实。"
     ]
+   ],
+   "relatedIds": [
+    "ask-sz-yacht-renew"
    ]
   },
   {
@@ -1404,7 +1420,8 @@ const readerData={
    ],
    "relatedIds": [
     "ship-registration",
-    "sz-registration"
+    "sz-registration",
+    "ask-sz-inspect"
    ]
   },
   {
@@ -1429,7 +1446,8 @@ const readerData={
     "crew-violation-points-2026"
    ],
    "relatedIds": [
-    "ask-crew-deduction"
+    "ask-crew-deduction",
+    "ask-crew-changes"
    ],
    "extra": [
     "中国海事局 · 2026 年版第九至十四条（浙江海事局收录）",
@@ -1474,7 +1492,8 @@ const readerData={
     "crew-violation-points-2026"
    ],
    "relatedIds": [
-    "ask-crew-points"
+    "ask-crew-points",
+    "ask-crew-changes"
    ],
    "backup": [
     "中国海事局发布通知",
@@ -1519,6 +1538,503 @@ const readerData={
    ],
    "relatedIds": [
     "maritime-penalty-procedure"
+   ]
+  },
+  {
+   "id": "ask-sz-yacht-renew",
+   "question": "在深圳给游艇驾驶证换证，体检能一起办吗？",
+   "answer": "可以先向深圳海事局政务中心确认能否使用自助终端。深圳海事局介绍，符合办理条件的持证人可在终端上完成换证体检和申请。",
+   "group": "游艇出行与办证",
+   "tags": [
+    "深圳",
+    "游艇驾照",
+    "游艇证",
+    "换证",
+    "到期",
+    "再有效",
+    "体检",
+    "自助终端"
+   ],
+   "source": "深圳海事局局长答复 · 深圳市直机关工委《民心桥》第 1039 期第六问，2026 年 4 月 13 日",
+   "url": "https://szjgdj.sz.gov.cn/home/ztzl/mxq/jmlb/content/post_1669999.html",
+   "laws": [
+    "yacht-license",
+    "yacht-safety"
+   ],
+   "steps": [
+    [
+     "先看证书截止日期",
+     "证书届满前 6 个月内可按规定申请再有效。请核对发证机关，外地发证、已逾期或需要变更驾驶范围时，先向受理机构确认办理方式。"
+    ],
+    [
+     "再看是否适用特别要求",
+     "65 周岁以上持证人仍需驾驶的，应在届满前 6 个月内提交合格的身体条件证明，换发的证书有效期为 1 年。"
+    ],
+    [
+     "出发前确认",
+     "终端能办的业务和现场安排以政务中心当日答复为准。先核对身份证明、原证书和相应材料，委托他人办理还要核对授权要求。"
+    ]
+   ],
+   "sz": "深圳海事答复",
+   "scope": "深圳政务服务。自助换证与初次申领、遗失补办是不同业务。",
+   "relatedIds": [
+    "ask-yacht-expired",
+    "ask-yacht-lost",
+    "ask-yacht-electronic"
+   ],
+   "backup": [
+    "发证办法第八条 · 65 周岁以上换证",
+    "https://www.sz.msa.gov.cn/u/cms/portal_wai/202208/1659347591549.pdf#page=3"
+   ],
+   "extra": [
+    "发证办法第十五条 · 再有效",
+    "https://www.sz.msa.gov.cn/u/cms/portal_wai/202208/1659347591549.pdf#page=5"
+   ]
+  },
+  {
+   "id": "ask-yacht-expired",
+   "question": "游艇驾驶证过期一年了，还能直接换证吗？",
+   "answer": "到期已满 12 个月，须先通过相应的实际操作评估，方可申请再有效。证件已经过期时，不能凭过期证件驾驶游艇。",
+   "group": "游艇出行与办证",
+   "tags": [
+    "游艇",
+    "驾照",
+    "过期",
+    "逾期",
+    "再有效",
+    "实操评估",
+    "12个月"
+   ],
+   "source": "中国海事局 · 游艇操作人员培训、考试和发证办法第四、十五条（深圳海事局收录）",
+   "url": "https://www.sz.msa.gov.cn/u/cms/portal_wai/202208/1659347591549.pdf#page=6",
+   "laws": [
+    "yacht-license"
+   ],
+   "steps": [
+    [
+     "到期前 6 个月内",
+     "可准备材料申请再有效。办理时核对原发证机关和受理权限。"
+    ],
+    [
+     "过期未满 12 个月",
+     "可按第十五条申请再有效。核对申请表、身份证明、健康或身体条件证明、照片、原证及适用的委托材料。"
+    ],
+    [
+     "正好满一年也要看第二款",
+     "第十五条第二款把届满 12 个月及以上的情形单列。按海上或内河相应大纲完成实操评估，具体安排请向有相应权限的海事管理机构确认。"
+    ]
+   ],
+   "sz": "深圳海事收录",
+   "scope": "游艇操作人员适任证书。65 周岁以上持证人另须核对第八条。",
+   "relatedIds": [
+    "ask-sz-yacht-renew",
+    "ask-yacht-exam"
+   ],
+   "backup": [
+    "第十五条第一款 · 办理时间",
+    "https://www.sz.msa.gov.cn/u/cms/portal_wai/202208/1659347591549.pdf#page=5"
+   ],
+   "extra": [
+    "第十一条 · 材料清单",
+    "https://www.sz.msa.gov.cn/u/cms/portal_wai/202208/1659347591549.pdf#page=4"
+   ]
+  },
+  {
+   "id": "ask-yacht-lost",
+   "question": "游艇驾驶证丢了或破损，补办要交什么？",
+   "answer": "准备游艇驾驶证申请表和身份证明。遗失的另交遗失说明，污损的交回证书原件。",
+   "group": "游艇出行与办证",
+   "tags": [
+    "游艇驾驶证",
+    "游艇驾照",
+    "补办",
+    "补领",
+    "遗失",
+    "丢失",
+    "污损",
+    "损坏",
+    "破损"
+   ],
+   "source": "中国海事局 · 游艇操作人员培训、考试和发证办法第十六、十七、十九条（深圳海事局收录）",
+   "url": "https://www.sz.msa.gov.cn/u/cms/portal_wai/202208/1659347591549.pdf#page=6",
+   "laws": [
+    "yacht-license"
+   ],
+   "steps": [
+    [
+     "向谁申请",
+     "向有相应管理权限的海事管理机构申请。可本人办理或按规定委托他人办理。"
+    ],
+    [
+     "核对证件",
+     "可用的身份证明见第十九条，包括有效居民身份证、护照等。委托办理时还要核对授权材料。"
+    ]
+   ],
+   "sz": "深圳海事收录",
+   "relatedIds": [
+    "ask-yacht-electronic",
+    "ask-sz-yacht-renew"
+   ],
+   "backup": [
+    "上海海事局 · 中国海事局原发通知",
+    "https://www.sh.msa.gov.cn/hsfg/content.jspx?cid=CBF1038433A27A51E0533A0820C64B06"
+   ]
+  },
+  {
+   "id": "ask-yacht-scope",
+   "question": "有海上游艇驾照，能直接开内河游艇吗？",
+   "answer": "先看证书载明的适用范围。仅有海上类别，不能据此驾驶内河游艇。类别、等级、适用水域和动力装置都要对应。",
+   "group": "游艇出行与办证",
+   "tags": [
+    "海上游艇",
+    "内河游艇",
+    "一等",
+    "二等",
+    "游艇驾照",
+    "封闭水域",
+    "20米",
+    "适用范围"
+   ],
+   "source": "中国海事局 · 游艇操作人员培训、考试和发证办法第五、六、十三、十九条（深圳海事局收录）",
+   "url": "https://www.sz.msa.gov.cn/u/cms/portal_wai/202208/1659347591549.pdf#page=1",
+   "laws": [
+    "yacht-license",
+    "yacht-safety"
+   ],
+   "steps": [
+    [
+     "海上看艇长",
+     "海上一等可驾驶所有长度的海上游艇，二等限 20 米及以下。还需符合证书的其他限制。"
+    ],
+    [
+     "内河看水域",
+     "内河一等可在内河任何适航水域驾驶，二等限封闭水域，如与外界无通航联系的封闭湖泊、水库。"
+    ],
+    [
+     "要扩大驾驶范围",
+     "变更适用范围需完成对应的补差培训并通过相应考试和评估。"
+    ]
+   ],
+   "sz": "深圳海事收录",
+   "relatedIds": [
+    "ask-yacht-exam",
+    "ask-yacht-type"
+   ],
+   "backup": [
+    "内河等级和证书适用范围",
+    "https://www.sz.msa.gov.cn/u/cms/portal_wai/202208/1659347591549.pdf#page=2"
+   ],
+   "extra": [
+    "第十三条 · 申请变更",
+    "https://www.sz.msa.gov.cn/u/cms/portal_wai/202208/1659347591549.pdf#page=5"
+   ]
+  },
+  {
+   "id": "ask-yacht-exam",
+   "question": "游艇驾照要考什么，理论考到 70 分就够了吗？",
+   "answer": "理论考试满分 100 分，70 分及以上为及格。还要通过实际操作评估，两项都合格才算考试合格。驾驶前还须取得相应的有效证件。",
+   "group": "游艇出行与办证",
+   "tags": [
+    "游艇",
+    "游艇驾照",
+    "报考",
+    "考试",
+    "补考",
+    "及格",
+    "实操",
+    "70分"
+   ],
+   "source": "中国海事局 · 游艇操作人员培训、考试和发证办法第四、第九至十一条（深圳海事局收录）",
+   "url": "https://www.sz.msa.gov.cn/u/cms/portal_wai/202208/1659347591549.pdf#page=3",
+   "laws": [
+    "yacht-license",
+    "yacht-safety"
+   ],
+   "steps": [
+    [
+     "找培训机构",
+     "核实培训机构是否取得相应培训许可，再按海上或内河类别参加培训和考试。"
+    ],
+    [
+     "没有通过怎么办",
+     "理论或实际操作未通过，准考证签发之日起 3 年内可补考 5 次。仍未合格，要重新培训和考试。"
+    ],
+    [
+     "两种期限要分清",
+     "考试成绩自考试合格之日起 5 年有效。驾驶证本身的有效期最长 5 年，实际截止日期看所持证件。"
+    ]
+   ],
+   "sz": "深圳海事收录",
+   "relatedIds": [
+    "ask-yacht-scope",
+    "ask-sz-yacht-renew"
+   ],
+   "extra": [
+    "第十条后半部分和第十一条 · 考试成绩及申领材料",
+    "https://www.sz.msa.gov.cn/u/cms/portal_wai/202208/1659347591549.pdf#page=4"
+   ]
+  },
+  {
+   "id": "ask-yacht-electronic",
+   "question": "游艇驾驶证有电子版吗？旧版证书还有效吗？",
+   "answer": "新版游艇操作人员适任证书可在海事通 App、海事“一网通办”或中国海事局综合服务系统查询电子证照。2024 年 6 月 1 日前签发的证书，在有效期内仍有效。",
+   "group": "游艇出行与办证",
+   "tags": [
+    "游艇驾照",
+    "游艇电子证书",
+    "游艇驾驶证",
+    "电子证照",
+    "旧版",
+    "海事通",
+    "证书查询"
+   ],
+   "source": "中国海事局 · 游艇操作人员培训、考试和发证办法第四条（深圳海事局收录）",
+   "url": "https://www.sz.msa.gov.cn/u/cms/portal_wai/202208/1659347591549.pdf#page=1",
+   "laws": [
+    "yacht-license"
+   ],
+   "steps": [
+    [
+     "看电子证件",
+     "第四条认可海事管理机构签发的有效证书或等效电子证件。新版证书启用日期和查询平台见中国海事局 2024 年第 6 号通告。"
+    ],
+    [
+     "看期限与范围",
+     "核对证书的截止日期和可驾驶的范围。若证书已经过期，先按规定办理再有效。"
+    ]
+   ],
+   "sz": "深圳海事收录",
+   "scope": "深圳海事局收录发证办法。电子证照查询平台及旧证过渡安排依据中国海事局通告。",
+   "relatedIds": [
+    "ask-sz-app",
+    "ask-yacht-lost",
+    "ask-yacht-expired"
+   ],
+   "extra": [
+    "中国海事局第 6 号通告 · 新旧证书衔接与查询渠道",
+    "https://www.sh.msa.gov.cn/hsfg/content.jspx?cid=172dec56d6ca4284a15f459d43d2b2af"
+   ]
+  },
+  {
+   "id": "ask-yacht-type",
+   "question": "深圳海边说的“游艇出海”和载客休闲船，是同一类船吗？",
+   "answer": "不能只按广告里的船名判断。深圳条例中的休闲船舶面向公众旅游、观光或娱乐，核定载客不超过 12 人。交通运输部规章所称游艇则供所有人自身游览、休闲等使用。",
+   "group": "游艇出行与办证",
+   "tags": [
+    "深圳",
+    "游艇",
+    "休闲船舶",
+    "载客",
+    "包船",
+    "核定乘员",
+    "营业性运输"
+   ],
+   "source": "深圳市人大常委会 · 《深圳市海上交通安全条例》第六十九条（深圳海事局收录）",
+   "url": "https://www.sz.msa.gov.cn/u/cms/portal_wai/202504/1744613149570.pdf#page=22",
+   "laws": [
+    "sz-safety",
+    "sz-leisure-operation",
+    "yacht-safety"
+   ],
+   "steps": [
+    [
+     "付款前先问",
+     "核对实际船型、准予载客的证书、核定人数和上下客地点。仅有驾驶人的游艇驾驶证，不能据此确认船舶具有营运资格。"
+    ],
+    [
+     "分清载客和乘员",
+     "交通运输部规章对从事营业性运输的游艇另有检验、登记和营运许可等手续要求。游艇乘员定额达到 12 人及以上的，按客船进行安全监督管理。"
+    ]
+   ],
+   "sz": "深圳海事收录",
+   "scope": "深圳休闲船舶与国家游艇规章的概念对照。实际船舶类别和经营资格须按证书及主管机关规定确认。",
+   "relatedIds": [
+    "ask-sz-boarding",
+    "ask-sz-type",
+    "ask-yacht-anchor"
+   ],
+   "backup": [
+    "游艇安全管理规定第二条 · 游艇定义",
+    "https://xxgk.mot.gov.cn/gz/202312/W020231206550560219880.pdf#page=1"
+   ],
+   "extra": [
+    "第四十二、四十三条 · 营业性运输和乘员定额",
+    "https://xxgk.mot.gov.cn/gz/202312/W020231206550560219880.pdf#page=13"
+   ]
+  },
+  {
+   "id": "ask-yacht-anchor",
+   "question": "游艇能在主航道或锚地停下拍照吗？",
+   "answer": "不能在主航道或锚地临时停泊。即便只是短暂停留拍照，也不能把锚地当作游艇临停点。",
+   "group": "游艇出行与办证",
+   "tags": [
+    "游艇",
+    "锚地",
+    "临时停泊",
+    "抛锚",
+    "主航道",
+    "停船",
+    "拍照"
+   ],
+   "source": "交通运输部 · 《游艇安全管理规定》第二十、二十一条",
+   "url": "https://xxgk.mot.gov.cn/gz/202312/W020231206550560219880.pdf#page=7",
+   "laws": [
+    "yacht-safety",
+    "sz-navigation"
+   ],
+   "steps": [
+    [
+     "临时停泊还有哪些限制",
+     "不得在禁航区、安全作业区、渡口附近和当地海事管理机构公布的禁停水域临时停泊。临停不得妨碍其他船舶航行、停泊、作业。"
+    ],
+    [
+     "通过和停泊要分开看",
+     "应避免在主航道、锚地等水域航行。确需进入通行，还要遵守当地规定、听从海事管理机构指挥并遵守限速。禁航区和安全作业区禁止航行。"
+    ]
+   ],
+   "scope": "全国游艇安全规则。深圳航行还要核对当地特别规定、航行警告和通告。",
+   "relatedIds": [
+    "ask-yacht-type",
+    "ask-sz-lanes"
+   ],
+   "extra": [
+    "第十八至二十条 · 航行限制与停泊点",
+    "https://xxgk.mot.gov.cn/gz/202312/W020231206550560219880.pdf#page=6"
+   ]
+  },
+  {
+   "id": "ask-sz-inspect",
+   "question": "在盐田港靠泊前主动报告船舶缺陷，可以免检吗？",
+   "answer": "主动报告不等于自动免检。深圳海事局介绍，船员如实报告隐患并制定可行的整改计划，符合条件的船舶可获得缺陷处理、复查和信用管理方面的便利。",
+   "group": "海事执法",
+   "tags": [
+    "盐田港",
+    "船舶缺陷",
+    "公正文化",
+    "安全检查",
+    "复查",
+    "整改",
+    "自查"
+   ],
+   "source": "深圳海事局局长答复 · 深圳市直机关工委《民心桥》第 1039 期第一问，2026 年 4 月 13 日",
+   "url": "https://szjgdj.sz.gov.cn/home/ztzl/mxq/jmlb/content/post_1669999.html",
+   "laws": [
+    "ship-safety-supervision"
+   ],
+   "steps": [
+    [
+     "报告后还要怎么做",
+     "按检查报告的要求纠正缺陷。航运公司应督促整改并及时反馈。中国籍船舶的船长还要检查纠正情况，在航行或航海日志中记录。"
+    ],
+    [
+     "和开航自查有什么区别",
+     "主动报告不能替代适用的开航前自查。按《船舶安全监督规则》第四十二条办理，注意固定航线短航程的特别规定。"
+    ]
+   ],
+   "sz": "深圳海事答复",
+   "scope": "深圳海事局答复的船舶安全检查场景。具体适用条件以主管机关要求为准。",
+   "relatedIds": [
+    "ask-vessel-service"
+   ],
+   "backup": [
+    "第三十四、三十五条 · 纠正缺陷和记录",
+    "https://www.sz.msa.gov.cn/u/cms/portal_wai/202408/1724396910588.pdf#page=12"
+   ],
+   "extra": [
+    "第四十二条 · 开航前自查",
+    "https://www.sz.msa.gov.cn/u/cms/portal_wai/202408/1724396910588.pdf#page=13"
+   ]
+  },
+  {
+   "id": "ask-sz-packing",
+   "question": "危险货物集装箱装箱检查，海事通里怎么留下记录？",
+   "answer": "深圳海事局介绍，装箱检查功能支持核验检查员身份、现场定位、拍照上传装箱过程，并生成带防伪二维码的集装箱装箱证明书。",
+   "group": "海事执法",
+   "tags": [
+    "海事通",
+    "危险货物",
+    "集装箱",
+    "装箱检查员",
+    "装箱证明书",
+    "二维码",
+    "现场监督"
+   ],
+   "source": "深圳海事局局长答复 · 深圳市直机关工委《民心桥》第 1039 期第二问，2026 年 4 月 13 日",
+   "url": "https://szjgdj.sz.gov.cn/home/ztzl/mxq/jmlb/content/post_1669999.html",
+   "laws": [
+    "dangerous-goods",
+    "imdg"
+   ],
+   "steps": [
+    [
+     "需要现场监督吗",
+     "功能设计用于记录和核查现场装箱过程。线上留存照片、证明书不能代替现场应做的检查。"
+    ],
+    [
+     "哪些地方可以使用",
+     "此次答复提到 2025 年 7 月起上海、广东、江苏、深圳辖区试运行。具体开通范围和申报要求请以所在地海事管理机构最新通知为准。"
+    ]
+   ],
+   "sz": "深圳海事答复",
+   "scope": "2026 年 4 月深圳海事局对试运行情况的介绍。",
+   "relatedIds": [
+    "ask-sz-app",
+    "sz-shekou-lithium-2024"
+   ],
+   "extra": [
+    "交通运输部 · 装箱现场检查和签署证明书（第十九条）",
+    "https://xxgk.mot.gov.cn/gz/202501/t20250120_4162823.html"
+   ]
+  },
+  {
+   "id": "ask-crew-changes",
+   "question": "2027 年起船员记分办法改了什么？两版第十五条说的是同一件事吗？",
+   "answer": "两版第十五条内容不同。2015 年版讲培训和考试免费。2027 年 1 月 1 日起施行的 2026 年版，第十五条讲减分学习，免费规定移到第十八条。",
+   "group": "海事执法",
+   "tags": [
+    "船员记分",
+    "记分办法",
+    "新旧对照",
+    "2027年",
+    "记分新规",
+    "版本区别"
+   ],
+   "source": "中国海事局 · 船员违法记分办法（2026 年版，浙江海事局收录）",
+   "url": "https://www.zj.msa.gov.cn/ZJ/zwgk/gkml/zcwj/flfg/202611/P020261130543968817620.pdf",
+   "laws": [
+    "crew-violation-points-2015",
+    "crew-violation-points-2026"
+   ],
+   "steps": [
+    [
+     "按人还是按证计算",
+     "两版均以公历年为周期，满分 15 分。新版第五条明确，即便有多本适任证书，或担任不同职务，也按个人累计记分。"
+    ],
+    [
+     "满 15 分后去哪里报名",
+     "旧版第十一条列了最后被记分地、船员注册地和适任证书签发地。新版第十二条列了最后被记分地与适任证书签发地，不再单列注册地。"
+    ],
+    [
+     "电子证书会受影响吗",
+     "新版第九条规定，周期内累计达到 15 分要扣留所有船员适任证书。第十九条明确电子证书将限制使用。"
+    ],
+    [
+     "学习减分有什么条件",
+     "按新版第十五、十六条，处理完当前记分、累计未满 15 分，还要逐项核对不得参加的情形。完成规定的网上学习并通过考试后，可以申请扣减。每周期最多累计扣减 8 分。"
+    ]
+   ],
+   "scope": "2027 年 1 月 1 日起旧办法及其配套实施通知同时废止。跨期事项请持相关文书向办理记分的海事管理机构确认。",
+   "relatedIds": [
+    "ask-crew-points",
+    "ask-crew-deduction"
+   ],
+   "backup": [
+    "中国海事局 · 海船员〔2026〕95号通知",
+    "https://cj.msa.gov.cn/xxgk/zc/zcfg/202612/t20261214_3634993.shtml"
+   ],
+   "extra": [
+    "2015 年版第十五条 · 深圳海事局收录",
+    "https://www.sz.msa.gov.cn/u/cms/portal_wai/old/InfoWF/130924608136072106.pdf#page=5"
    ]
   }
  ],
@@ -1621,6 +2137,9 @@ const readerData={
    "laws": [
     "maritime-code",
     "ship-inspection"
+   ],
+   "relatedIds": [
+    "yacht-safety"
    ]
   },
   {
@@ -2314,5 +2833,20 @@ const readerData={
     "Code"
    ]
   }
+ ],
+ "updated": "2026 年 12 月 30 日",
+ "highlights": [
+  [
+   "ask-sz-yacht-renew",
+   "深圳游艇换证"
+  ],
+  [
+   "ask-crew-changes",
+   "船员记分新旧对照"
+  ],
+  [
+   "ask-sz-inspect",
+   "盐田港船舶安检"
+  ]
  ]
 };

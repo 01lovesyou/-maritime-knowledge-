@@ -55,7 +55,12 @@ function header(){
 function searchBox(q='',hero=false){return `<form class="searchbar ${hero?'large':''}" role="search">${icon('search',23)}<input type="search" name="q" maxlength="100" placeholder="搜问题、法规、船名…" autocomplete="off" aria-label="检索资料" value="${html(q)}"><kbd>${/Mac/.test(navigator.platform)?'⌘':'Ctrl'} K</kbd><button type="submit">搜索</button></form>`}
 function fav(c){let on=saved.has(c.id),s=on?'取消收藏':'收藏';return `<button class="fav" title="${s}" aria-label="${s}${html(c.name||c.title)}" aria-pressed="${on}" data-fav="${c.id}">${icon('bookmark',19)}</button>`}
 function path(c){return `#/${c.kind||(c.name?'law':c.sim?'exercise':'case')}/${c.id}`}
-function badge(c){return `<span class="tag ${c.id==='marine-environment-law'?'past':c.name&&c.category.startsWith('国际')?'intl':''}">${c.kind?entryTypes[c.kind]:c.sim?'教学情景':c.id==='marine-environment-law'?'已废止':c.category||c.type}</span>`}
+function badge(c){
+ const status=lawState(c)
+ const tone=status?(status==='已施行'?'':'past'):c.name&&c.category.startsWith('国际')?'intl':''
+ return `<span class="tag ${tone}">${status||(c.kind?entryTypes[c.kind]:c.sim?'教学情景':c.category||c.type)}</span>`
+}
+
 function metadata(c){return `<div class="meta">${icon('calendar',15)}${c.date?.replaceAll('-','.')||'教学情景'}<em></em>${icon('pin',16)}${html(c.area)}</div>`}
 function featureCard(id,i){
  const c=lookup(id);
@@ -64,6 +69,11 @@ function featureCard(id,i){
 function featureCards(){return (feature?['ever-given','jinhong198-2025']:['sanchi-2018','eastern-star-2015']).map((id,i)=>featureCard(id,i+feature*2)).join('')}
 function smallLaw(c){return `<a class="smallLaw" href="${path(c)}"><span class="smallIcon ${c.category.startsWith('国际')?'intl':''}">${icon(c.category.startsWith('国际')?'globe':'file',21)}</span><div>${html(c.name)}</div>${badge(c)}</a>`}
 function jumpLinks(){return hot.map(t=>`<a href="#/search?q=${encodeURIComponent(t)}">${t}</a>`).join('')}
+function updateLinks(){
+ const entries=(readerData.highlights||[]).filter(([id])=>lookup(id))
+ if(!entries.length)return ''
+ return `<nav class="updateLinks" aria-label="本期更新"><span>${icon('calendar',17)}<span>${html(readerData.updated)}</span>更新</span>${entries.map(([id,label])=>`<a href="${path(lookup(id))}">${html(label)}</a>`).join('')}</nav>`
+}
 function home(){
  main.innerHTML=`<section class="hero"><div class="water" aria-hidden="true"><img src="ocean.jpg" alt="" fetchpriority="high"><canvas></canvas></div>
  <div class="wrap heroIn"><div class="lead"><div class="en"><b></b>SHENZHEN  ·  MARITIME ATLAS</div><h1>深圳海事知识库</h1>
@@ -72,6 +82,7 @@ function home(){
  <button id="motion" class="motion"></button></div></section>
  <div class="wrap homeBody">
  ${services()}
+ ${updateLinks()}
  <div class="split opening">
  <section>${section('ship','乘船安全图解','放大查看','tour')}${graphic()}</section>
  <section>${section('compass','深圳出海问答','全部问答','guide')}${readerQuestions()}</section>
@@ -150,6 +161,15 @@ function searchable(text){
  }))
 }
 const aliases={
+ 'yacht-license':'游艇操作人员培训考试和发证办法 游艇操作人员培训考试发证办法 游艇发证办法 游艇驾驶证管理办法 游艇培训考试发证办法 游艇考试发证办法',
+ 'yacht-safety':'游艇管理规定 游艇安全规定 游艇安全管理办法',
+ 'ask-sz-yacht-renew':'游艇驾照换证 游艇证换证 深圳换证 自助换证 体检换证',
+ 'ask-yacht-expired':'游艇驾驶证过期 游艇驾照过期 逾期 换证',
+ 'ask-yacht-lost':'游艇驾驶证丢了 游艇证丢失 补证 补办',
+ 'ask-yacht-scope':'内河驾照 海上一等 海上二等 内河二等',
+ 'ask-yacht-electronic':'海事通 游艇电子证照 游艇旧版证书',
+ 'ask-crew-changes':'船员记分办法对比 新旧版区别 2027年船员记分变化',
+ 'maritime-penalty-procedure':'海事处罚实施细则 海事行政处罚细则',
  'sz-fanshi-wind-2024':'深圳风灾 矾石风灾 细丫岛抢滩 XXX36轮 船舶进水 左倾 甲板上浪 抢滩避险 风浪遇险',
  'ask-shekou-bags':'蛇口行李托运 九洲港能托运行李吗 珠海船票行李限额',
  'ask-shekou-sailing':'蛇口停航 深圳停航 深圳客轮 深圳船班 蛇口停船 蛇口船班时刻表 深圳坐船台风',
@@ -218,7 +238,7 @@ const words=[...new Set(['宠物','猫咪','狗狗',...catalog.flatMap(c=>c.tags
 const legalNames=new Map()
 for(const c of laws){
  const name=clean(c.name)
- for(const form of [name,name.replace(/^中华人民共和国/,''),...(aliases[c.id]||'').split(' ').filter(w=>/(规定|条例|规则|办法|法)$/.test(w)).map(clean)])
+ for(const form of [name,name.replace(/^中华人民共和国/,''),...(aliases[c.id]||'').split(' ').filter(w=>/(规定|条例|规则|办法|法典|法|细则)$/.test(w)).map(clean)])
    if(form.length>=3)legalNames.set(form,c.id)
 }
 // The two editions reuse article numbers for different purposes.
@@ -230,21 +250,49 @@ function pointsMatches(t){
  const newer=/2027|新版|新规|2026(?:年)?版|95号|2026.*95|电子(?:适任)?证书/.test(t)
  const version=newer?later:old?earlier:null
  // 1 January 2027, China Standard Time. Keep both editions accessible in either period.
- const editions=Date.now()<Date.UTC(2026,11,31,16)?[earlier,later]:[later,earlier]
+ const editions=newPointsInEffect()?[later,earlier]:[earlier,later]
  const numbers=[...t.matchAll(/第(\d+)条/g)].map(m=>m[1])
  if(numbers.length){
    const candidates=version?[version]:editions
    return candidates.filter(id=>numbers.every(n=>provision(lookup(id),n)>=0))
  }
+ if(/新旧|新老|对比|对照|变化|区别|差别|改了什么|两个版本|两版|旧版.*新版|新版.*旧版/.test(t))return ['ask-crew-changes',...editions,intro]
  if(version)return [version,...(version===earlier?[intro]:[study,intro])]
  if(/减分|学法|单次|一次.{0,3}(8|八)分/.test(t))return [study,later,intro]
  if(/办法|海船员|规定/.test(t))return [...editions,intro]
  return [intro,...editions,study]
 }
+function yachtMatches(t){
+ if(!/游艇|海船员.*163号/.test(t)||/事故|法院|判决|裁判|拒赔|保险|诉讼|电子海图|第\d+条|记分|扣分|求救|遇险|救援|落水|报警|船员工资|欠薪/.test(t))return
+ const rules='yacht-safety',cert='yacht-license',renew='ask-sz-yacht-renew',later='ask-yacht-expired',scope='ask-yacht-scope',test='ask-yacht-exam',kind='ask-yacht-type',anchor='ask-yacht-anchor'
+ if(/培训.*考试.*发证办法|游艇发证办法|游艇驾驶证管理办法|海船员.*163号/.test(t))return [cert,test,renew]
+ if(/游艇安全管理规定|游艇管理规定/.test(t))return [rules,cert]
+ if(/驾驶证|驾照|考证|证书|游艇证|适任证|执照|开游艇|换证|年审|过期|办证|补证|体检|考试|游艇证照|游艇电子/.test(t)){
+   if(/丢|遗失|补领|补发|污损|丧失|破损|损坏|补办/.test(t))return ['ask-yacht-lost',cert]
+   if(/电子|查询|旧证|旧版|纸质|海事通/.test(t))return ['ask-yacht-electronic',cert]
+   if(/过期|超期|逾期|到期后|届满后|已到期|失效/.test(t))return [later,renew,cert]
+   if(/变更|内河|封闭水域|海上二等|海上一等|适用范围|驾驶范围|多长|多少米|二类|20米/.test(t))return [scope,cert]
+   if(/体检|换发|自助|年审|换证|续期|续证|再有效|到期|年检|届满/.test(t)&&!/初次|初领|初申/.test(t))return [renew,later,cert,rules]
+   if(/有效期|几年|多久有效|多长时间有效/.test(t))return [cert,renew,later]
+   if(/考试|考证|怎么考|补考|驾考|实操|及格|合格|分数|能考|培训|报考/.test(t)&&!/岁|年龄/.test(t))return [test,cert,scope]
+   if(/办证|要证|需要证|驾照|游艇证|适任证|开游艇|游艇操作人员/.test(t)&&!/年龄|岁|换证/.test(t))return [cert,scope,test,renew,'ask-yacht-electronic']
+ }
+ if(/锚地|临停|停泊|主航道|抛锚|锚泊|临时靠|停船|停靠|停下|能停|航道|禁航区/.test(t))return [anchor,rules,'sz-navigation']
+ if(/休闲船|小船|观光船|营业性|载客|几人|几个人|多少人|包船|经营|乘员|核载/.test(t))return [kind,rules,'sz-safety']
+ if(/夜航|晚上|夜间|航行范围|航行限制|备案|限航|酒后|疲劳驾驶|开航/.test(t))return [rules,'sz-navigation']
+ if(/^(?:深圳市?)?游艇(?:出行与办证)?$/.test(t))return [kind,renew,scope,anchor,cert,rules,later,test,'ask-yacht-lost','ask-yacht-electronic','court-yacht-chart']
+}
 // Rank the answer for a specific task ahead of records sharing only a generic word.
 function questionMatches(q){
  const t=clean(q)
  if(urgentQuery(t.replace(/求助|报警/g,'')))return
+ const yacht=yachtMatches(t)
+ if(yacht)return yacht
+ if(!/第.+条|事故|法院|案例|判决/.test(t)){
+   if(/公正文化|主动.{0,6}(报告|上报).{0,6}(缺陷|隐患)|船舶缺陷.{0,8}(复查|免检|报告|整改)/.test(t))return ['ask-sz-inspect','ship-safety-supervision']
+   if(/装箱检查员|装箱现场检查|装箱证明书|海事通.{0,8}装箱|装箱.{0,8}(海事通|现场|拍照|二维码)/.test(t))return ['ask-sz-packing','dangerous-goods']
+   if(/海事(行政)?处罚(实施)?细则/.test(t))return ['maritime-penalty-procedure','maritime-penalty']
+ }
  if(/集装箱|货物|货运|申报/.test(t)&&/充电宝|移动电源|锂电池/.test(t)&&/事故|着火|火灾|起火/.test(t))return ['sz-shekou-lithium-2024']
  if(/矾石水道|矾石航道/.test(t)&&/事故|案例/.test(t)&&!/法规|条例|第.+条/.test(t)){
    if(/砂船|海砂|2013|倾覆/.test(t))return ['sz-fanshi-2013']
@@ -295,9 +343,11 @@ function questionMatches(q){
  if(/船上投诉|逐级投诉|投诉程序|直接投诉|打击报复|海员.{0,5}投诉|船员.{0,5}投诉|投诉船长|向船长投诉|船东.{0,3}投诉/.test(t)&&!payQuery(t))return ['ask-onboard-complaint','seafarer-conditions','mlc']
  if(/工资单|工资条|月薪|工资表|工资账|工资明细|薪资明细|发薪|汇款.{0,4}(服务费|手续费)|工资.{0,6}(多久|几天|几号|几月|何时|什么时候|周期|计算|怎么算|怎么发|明细|查账|每月|每个月|一个月)|(?:多久|几天|几号|什么时候|每月|每个月|一个月).{0,6}工资/.test(t)&&!/欠薪|拖欠|讨薪/.test(t))return ['ask-monthly-pay','seafarer-conditions']
 }
-let previous,parts,articleLaw,directAnswers;
+let previous,previousEdition,parts,articleLaw,directAnswers;
 function termsOf(q){
- if(previous===q)return parts
+ const currentEdition=newPointsInEffect()
+ if(previous===q&&previousEdition===currentEdition)return parts
+ previousEdition=currentEdition
  previous=q
  const queryParts=termList(q)
  articleLaw=queryParts.some(t=>/^第\d+条$/.test(t))?legalNames.get(queryParts.find(t=>legalNames.has(t))):null
@@ -429,7 +479,7 @@ function listing(){
  if(!['时间从早到晚','相关度优先','时间从近到远'].includes(sort))sort='';
  const textByPage={
  shenzhen:'按来源查阅深圳海事局及所属单位发布的文件、调查报告、官网收录的法规和公开答复。问答与导读由本站独立编写，附有原文。',
- guide:'查找乘船、滨海出游和船员权益问题。每条答复都附可核对的来源。',
+ guide:'查找乘船、滨海游玩、游艇办证和船员权益问题。每条答复都附可核对的来源。',
  courts:'从真实纠纷看裁判理由。每个案例都附法院原文，裁判结论取决于具体案情。',
  glossary:'用中文名称或英文缩写查找术语，结合相关事故和规则理解它的含义。',
  laws:'收录 '+laws.length+' 项法规、公约及标准，含历史版本。条文导读供检索，请以官方文本为准。',
@@ -491,7 +541,7 @@ function passage(c,t,s,i,selected){
  const page=c.pointPages?.[i]
  const locate=page?ext(c.url+'#page='+page,'原文第 '+page+' 页','under originalPage'):''
  const active=i===selected
- return `<section${active?' class="located" id="located" tabindex="-1" aria-labelledby="locatedHeading"':''}><h3${active?' id="locatedHeading"':''}>${active?`<small class="inLaw">${html(c.name)}</small>`:''}${html(t)}</h3><p>${html(s)}</p>${locate}${active?`<a class="under" href="${path(c)}">回到法规开头</a>`:''}</section>`
+ return `<section${active?' class="located" id="located" tabindex="-1" aria-labelledby="locatedHeading"':''}><h3${active?' id="locatedHeading"':''}>${active?`<small class="inLaw">${html(c.name)}</small>`:''}${html(t)}</h3>${active?applicability(c,true):''}<p>${html(s)}</p>${locate}${active?`<a class="under" href="${path(c)}">回到法规开头</a>`:''}</section>`
 }
 function detail(c){
  if(!c)return missing()
@@ -508,7 +558,7 @@ function detail(c){
  <div class="detailGrid"><article class="box text">
  <div class="detailTop"><div class="labels">${badge(c)}${stamp(c)}${isLaw?html(c.version):c.sim?'模拟练习':metadata(c)}</div><div class="tools">${fav(c)}<button data-action="copy" aria-label="复制链接" title="复制链接">${icon('copy',18)}</button><button data-action="print" aria-label="打印" title="打印">${icon('print')}</button></div></div>
  <h1>${html(c.name||c.title)}</h1><p class="origin">${html(c.agency||c.location)}${c.url&&!c.sz?ext(c.url,c.date?"查看事故来源":"查看官方来源","quicksource"):""}</p>
- ${pointsNav(c)}${scopeText(c)}${c.id==='marine-environment-law'?'<div class="notice">本法已废止。<a href="#/law/ecology-code">查阅《中华人民共和国生态环境法典》</a></div>':''}
+ ${applicability(c)}${pointsNav(c)}${yachtNav(c)}${scopeText(c)}${c.id==='marine-environment-law'?'<div class="notice">本法已废止。<a href="#/law/ecology-code">查阅《中华人民共和国生态环境法典》</a></div>':''}
  <p class="abstract">${html(c.summary)}</p>
  <div class="keywords">${c.tags.map(topicLink).join('')}</div>
  <h2>${isLaw?'条文导读':c.sim?'情景经过':'事件经过'}</h2>
@@ -569,7 +619,7 @@ function stats(){
  frame('数据分析','统计范围仅限本库收录的资料，不代表实际事故率或全国趋势。选择图表中的项目即可查看对应条目。',`<div class="counts">${[['典型案例',cases.length,'cases'],['法规与公约',laws.length,'laws'],['安全专题',topics.length,'risk'],['已读资料',historyIds.size,'history']].map(([s,n,k])=>`<a class="box" href="#/${k}"><strong>${n}</strong>${s}</a>`).join('')}</div><div class="statGrid"><div><section class="box"><h2>事故类型</h2>${statRows(cases,'type')}</section><section class="box"><h2>法规类别</h2>${statRows(laws,'category')}</section></div><section class="box"><h2>事发水域</h2>${statRows(cases,'area')}</section></div>`)
 }
 function about(){
- frame('关于知识库','供乘船出行者、滨海游客和海事从业者查阅的独立中文知识库。',`<article class="text box"><h2>深圳海事资料</h2><p>深圳海事知识库是独立公益项目，与深圳海事局无隶属关系。优先采用深圳海事局及所属单位的公开发布。官网收录的文件仍按制定机关和法定地域适用，局方答复注明原刊载平台。未找到深圳版本的内容保留原始权威来源。</p><div class="keywords"><a href="#/shenzhen">深圳专题</a>${links(szServices.slice(3))}</div><h2>收录与更新</h2><p>本版整理于 2026 年 12 月 23 日，收录 ${laws.length} 项法律法规、公约及标准，${cases.length} 起典型事故、${courts.length} 件司法案例、${guides.length} 个公众问答及 ${terms.length} 条术语。内容按主题选编，未与主管机关数据库实时同步。国际公约部分链接为官方介绍或出版信息。</p><h2>如何查证</h2><p>法规详情页列出条文导读、版本说明与来源。请在办理业务或作出专业判断前核对官方现行文本。事故资料优先链接调查报告，部分采用公开通报或转载。案例插图为 AI 生成的情景示意图，实际经过请查阅原始报告。</p><p>情景推演由原库教学素材改编，不计入事故样本。风险指南用于学习，实际航行应遵循主管机关发布的信息、适用规则和本船安全管理体系。</p><h2>资料入口</h2><div class="keywords">${links(orgLinks)}</div><h2>离线阅读</h2><p>${standalone?'你正在使用已保存的互动版。':'可在出发前保存互动版或轻量文字版，方便途中查阅。'} <a href="#/offline">${standalone?'查看离线说明':'选择下载版本'}</a></p><h2>本机数据</h2><p>检索在本地完成，收藏、笔记、浏览记录和学习进度只保存在当前浏览器。更换设备或清理网站数据后不会同步。</p></article>`)
+ frame('关于知识库','供乘船出行者、滨海游客和海事从业者查阅的独立中文知识库。',`<article class="text box"><h2>深圳海事资料</h2><p>深圳海事知识库是独立公益项目，与深圳海事局无隶属关系。优先采用深圳海事局及所属单位的公开发布。官网收录的文件仍按制定机关和法定地域适用，局方答复注明原刊载平台。未找到深圳版本的内容保留原始权威来源。</p><div class="keywords"><a href="#/shenzhen">深圳专题</a>${links(szServices.slice(3))}</div><h2>收录与更新</h2><p>本版整理于 ${readerData.updated}，收录 ${laws.length} 项法律法规、公约及标准，${cases.length} 起典型事故、${courts.length} 件司法案例、${guides.length} 个公众问答及 ${terms.length} 条术语。内容按主题选编，未与主管机关数据库实时同步。国际公约部分链接为官方介绍或出版信息。</p><h2>如何查证</h2><p>法规详情页列出条文导读、版本说明与来源。请在办理业务或作出专业判断前核对官方现行文本。事故资料优先链接调查报告，部分采用公开通报或转载。案例插图为 AI 生成的情景示意图，实际经过请查阅原始报告。</p><p>情景推演由原库教学素材改编，不计入事故样本。风险指南用于学习，实际航行应遵循主管机关发布的信息、适用规则和本船安全管理体系。</p><h2>资料入口</h2><div class="keywords">${links(orgLinks)}</div><h2>离线阅读</h2><p>${standalone?'你正在使用已保存的互动版。':'可在出发前保存互动版或轻量文字版，方便途中查阅。'} <a href="#/offline">${standalone?'查看离线说明':'选择下载版本'}</a></p><h2>本机数据</h2><p>检索在本地完成，收藏、笔记、浏览记录和学习进度只保存在当前浏览器。更换设备或清理网站数据后不会同步。</p></article>`)
 }
 function missing(){frame('未找到资料','该条目暂时无法打开。','<a class="primary" href="#/home">返回首页</a>')}
 function go(hash){if(location.hash===hash)render();else location.hash=hash}
@@ -633,7 +683,7 @@ document.addEventListener('click',async e=>{
    const c=lookup(main.dataset.record)
    if(c){
     const num=params.get('article')
-    const share=(location.protocol==='https:'?location.href.split('#')[0]:'https://01lovesyou.github.io/-maritime-knowledge-/')+path(c)+(provision(c,num)>=0?'?article='+num:'');
+    const share='https://01lovesyou.github.io/-maritime-knowledge-/'+path(c)+(provision(c,num)>=0?'?article='+num:'');
     try{await navigator.clipboard.writeText(share);toast('已复制线上资料链接')}catch{prompt('复制线上资料链接',share)}
    }
    break

@@ -37,7 +37,7 @@ function readerQuestions(){
  return `<div class="faqList">${selected.slice(0,5).map((c,i)=>`<details name="homeQuestions" ${i?'':'open'}><summary>${html(c.title)}${icon('down',19)}</summary><p>${html(c.summary)}</p><a class="ref" href="${path(c)}">查看依据与相关资料</a></details>`).join('')}</div>`
 }
 function miniNav(k){
- return `<nav class="pills" aria-label="更多海事服务">${[['guide','实用问答'],['answer/ask-sz-crew-pay','船员维权'],['tour','客船图解'],['help','水上遇险'],['weather','海区天气'],['warnings','航行通告'],['glossary','海事词典']].map(([p,n])=>`<a class="chip" aria-current="${p===k?'page':'false'}" href="#/${p}">${n}</a>`).join('')}</nav>`
+ return `<nav class="pills" aria-label="更多海事服务">${[['guide','实用问答'],['answer/ask-sz-crew-pay','船员维权'],['answer/ask-sz-yacht-renew','游艇办证'],['tour','客船图解'],['help','水上遇险'],['weather','海区天气'],['warnings','航行通告'],['glossary','海事词典']].map(([p,n])=>`<a class="chip" aria-current="${p===k?'page':'false'}" href="#/${p}">${n}</a>`).join('')}</nav>`
 }
 function help(){
  frame('水上遇险求助','适用于中国大陆水域。本站不接收报警，也不会自动发送你的位置。',`<section class="rescue box"><div>${artIcon('buoy')}<div><b>全国水上遇险求救电话</b><strong>12395</strong></div></div><a href="tel:12395" class="primary">拨打 12395</a></section>
@@ -105,16 +105,60 @@ function ticketNav(c){
  if(!childTickets.some(([key])=>c.id===key))return ''
  return `<nav aria-label="按航线查儿童票" class="ticketNav">${childTickets.map(([id,from,to])=>`<a href="${path(lookup(id))}"${c.id===id?' aria-current="page"':''}><span>${from}</span><strong>${to}</strong></a>`).join('')}</nav>`
 }
+// Apply the effective dates in the two notices, irrespective of the reader's time zone.
 const pointsEditions=[
- ['crew-violation-points-2015','2015 年版','2016 年至 2026 年'],
+ ['crew-violation-points-2015','2015 年版','2016 至 2026 年'],
  ['crew-violation-points-2026','2026 年版','2027 年 1 月 1 日起']
 ]
-function pointsNav(c){
- if(!pointsEditions.some(([id])=>id===c.id)&&!['ask-crew-points','ask-crew-deduction'].includes(c.id))return ''
- return `<nav class="editionNav" aria-label="船员违法记分办法版本"><strong>按施行时间查阅</strong><div>${pointsEditions.map(([id,label,dates])=>`<a href="${path(lookup(id))}"${c.id===id?' aria-current="page"':''}><span>${label}${icon(c.id===id?'check':'arrow',17)}</span>${dates}</a>`).join('')}</div><p>${c.id==='ask-crew-deduction'?'<a href="#/learn/6" class="under">试做一道减分自测题</a>':'<a href="#/answer/ask-crew-deduction" class="under">单次记 8 分，还能申请减分吗？</a>'}</p></nav>`
+function newPointsInEffect(){return Date.now()>=Date.UTC(2026,11,31,16)}
+function lawState(c){
+ switch(c.id){
+  case 'marine-environment-law':return '已废止'
+  case 'crew-violation-points-2015':return newPointsInEffect()?'已废止':'施行至 2026 年底'
+  case 'crew-violation-points-2026':return newPointsInEffect()?'已施行':'尚未施行'
+  case 'maritime-penalty-procedure':return newPointsInEffect()?'原期限已届满':'即将届满'
+  default:return ''
+ }
 }
+function applicability(c,compact=false){
+ const state=lawState(c)
+ if(!state||c.id==='marine-environment-law')return ''
+ if(c.id==='maritime-penalty-procedure'){
+   const timing=newPointsInEffect()?'原定的五年有效期已届满。':'原定有效期至 2026 年 12 月 31 日。'
+   return `<aside class="legalAlert"><b>有效期提示</b>${timing}适用 2027 年及以后的事项前，请先向主管机关核实是否续期或已有新文件。${compact?'':'<a href="#/law/maritime-penalty-procedure?article=92">查看第九十二条</a>'}</aside>`
+ }
+ if(compact){
+  const earlier=c.id===pointsEditions[0][0]
+  const dates=earlier?'2016 至 2026 年适用':'2027 年 1 月 1 日起施行'
+  return `<div class="editionDate">${dates} · <a href="#/answer/ask-crew-changes">对照新旧条文</a></div>`
+ }
+ return ''
+}
+function pointsNav(c){
+ if(!pointsEditions.some(([id])=>id===c.id)&&!['ask-crew-points','ask-crew-deduction','ask-crew-changes'].includes(c.id))return ''
+ const idx=newPointsInEffect()?1:0
+ const compare=c.id==='ask-crew-changes'
+ const links=pointsEditions.map(([id,label,dates],i)=>`<a href="${path(lookup(id))}"${c.id===id?' aria-current="page"':''}><span>${label}${idx===i?'<b>当前施行</b>':''}</span>${dates}</a>`)
+ return `<nav class="editionNav" aria-label="船员违法记分办法版本"><strong>按施行时间查阅</strong><div>${links.join('')}</div><p>${compare?'': '<a href="#/answer/ask-crew-changes" class="under">对照新旧条文</a>'}${c.id==='ask-crew-deduction'?'<a href="#/learn/6" class="under">试做一道减分自测题</a>':'<a href="#/answer/ask-crew-deduction" class="under">记 8 分还能减分吗？</a>'}</p></nav>`
+}
+function editionLinks(c,position){
+ if(c.id!=='ask-crew-changes')return ''
+ const topics=[[[0,15],[1,15],[1,18]],[[0,5],[1,5]],[[0,11],[1,12]],[[1,9],[1,19]],[[1,15],[1,16]]]
+ return `<div class="jumpLaw">${topics[position].map(([i,n])=>{
+  const [id,year]=pointsEditions[i]
+  return `<a href="${path(lookup(id))}?article=${n}">${year} · 第 ${n} 条</a>`
+ }).join('')}</div>`
+}
+function yachtNav(c){
+ if(c.group!=='游艇出行与办证'&&c.id!=='yacht-safety'&&c.id!=='yacht-license')return ''
+ const sections=[
+ ['ask-yacht-type','分辨船型'],['ask-yacht-anchor','航行与停泊'],['ask-yacht-exam','考试与补考'],['ask-yacht-scope','驾驶范围'],
+ ['ask-sz-yacht-renew','深圳换证'],['ask-yacht-expired','过期处理'],['ask-yacht-lost','遗失补办'],['ask-yacht-electronic','电子证照']]
+ return `<nav aria-label="游艇常见问题" class="yachtNav"><strong>${icon('compass',19)} 游艇出行与办证</strong><div>${sections.map(([id,title])=>`<a href="${path(lookup(id))}"${c.id===id?' aria-current="page"':''}>${title}</a>`).join('')}</div></nav>`
+}
+
 function answerContent(c){
- return `${contactPanel(c)}<p class="definition">${html(c.summary)}</p>${ticketNav(c)}${pointsNav(c)}${(c.steps||[]).map(([h,t])=>`<h2>${html(h)}</h2><p>${html(t)}</p>`).join('')}${c.extra?ext(c.extra[1],html(c.extra[0]),'under'):''}`
+ return `${contactPanel(c)}<p class="definition">${html(c.summary)}</p>${ticketNav(c)}${yachtNav(c)}${pointsNav(c)}${editionLinks(c,0)}${(c.steps||[]).map(([h,t],i)=>`<h2>${html(h)}</h2><p>${html(t)}</p>${editionLinks(c,i+1)}`).join('')}${c.extra?ext(c.extra[1],html(c.extra[0]),'under'):''}`
 }
 function publicDetail(c){
  const judicial=c.kind==='ruling',question=c.kind==='answer',parent=judicial?'courts':question?'guide':'glossary'
@@ -146,7 +190,7 @@ function offlinePage(){
  <article class="box servicePanel">${artIcon('beam')}<h2>完整互动版</h2><p>保留搜索、插图、海面动效、会遇演示和课堂练习。建议用系统浏览器打开。</p><a class="primary" href="atlas-offline.html" download="海事知识库.html">下载互动版 · 约 4 MB</a></article>
  <article class="box servicePanel">${artIcon('lex')}<h2>轻量文字版</h2><p>保留全部 ${catalog.length} 条资料及来源。无需运行脚本，点开标题就能读，适合弱网下载。</p><a class="primary" href="directory.html" download="海事知识库-文字版.html">下载文字版 · 约 240 KB</a></article></div>`
  frame(packed?'正在使用离线版':'把知识库带上船',packed?'这份文件包含全部站内资料，无需联网即可阅读。':'出发前保存到手机或电脑。两种版本都只需下载一个 HTML 文件。',`${content}
- <div class="box text"><h2>离线阅读须知</h2><p>本期整理于 2026 年 12 月 23 日。断网后不会自动更新资料。请联网查看原始文件、实时天气和航行警告。</p>
+ <div class="box text"><h2>离线阅读须知</h2><p>本期整理于 ${readerData.updated}。断网后不会自动更新资料。请联网查看原始文件、实时天气和航行警告。</p>
  <p>如果点击下载后显示网页，请用浏览器的下载或保存功能将文件存到本机。部分应用内的文件预览不支持交互，可改用浏览器打开。</p>
  <p>下载包不含你的笔记、收藏或浏览记录。离线文件与在线网页的个人记录各自保存。需要备份笔记时，可在<a href="#/notes">研读笔记</a>中导出。</p>
  <a href="#/help" class="quicksource">水上遇险求助 · 12395</a>${packed?ext('https://01lovesyou.github.io/-maritime-knowledge-/','联网查看新版','quicksource'):''}</div>`)
