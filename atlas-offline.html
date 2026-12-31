@@ -1157,6 +1157,161 @@ body:not(.night) .searchbar button:hover,.comparebar button.primary:hover{backgr
 }
 @media print{.outingColumns{display:block}.reportTop{background:none;color:#111}.reportTop span,.reportTop p{color:#111}.pointToCheck,.nearCase{break-inside:avoid}.readPair,.switchTrip{display:none}}
 
+
+/* Three year-end cases. Keep every outcome visible before expanding its sources. */
+.cyclePanel{margin:1.4rem 0;border:1px solid var(--line);border-radius:16px;background:var(--paper);overflow:hidden}
+.caseBand,.cycleCase summary,.cycleLinks,.cycleLinks a,.openCases,.deskLinks,.deskLinks a{display:flex;align-items:center}
+.caseBand{justify-content:space-between;padding:14px 20px;gap:12px;color:var(--ink);background:var(--back)}
+.text .caseBand h2,.reading article.text .caseBand h2{font-size:1em;margin:0;letter-spacing:.02em}
+.caseBand span{font-size:.86em;color:var(--body)}
+.cycleCase{border-top:1px solid var(--line);scroll-margin-top:15px}
+.cycleCase summary{padding:20px;gap:18px;list-style:none;cursor:pointer;line-height:1.5;min-height:75px}
+.cycleCase summary::-webkit-details-marker{display:none}
+.cycleCase summary:focus-visible{outline:3px solid var(--teal);outline-offset:-4px;border-radius:10px}
+.cycleCase summary>svg{margin-left:auto;flex:none;color:var(--teal)}
+.cycleCase[open] summary>svg{transform:rotate(180deg)}
+.cycleMark{flex:none;display:flex;align-items:baseline;justify-content:center;gap:3px;color:var(--teal);min-width:3.1em;font-weight:690;font-size:1.1em;text-align:center;line-height:1.2;font-variant-numeric:tabular-nums}
+.cycleCase:nth-of-type(-n+2) .cycleMark{font-size:1.55em;min-width:2.2em}
+.cycleMark small{font-weight:620;font-size:.6em}
+.cycleFact{display:grid;gap:5px;padding-left:18px;border-left:1px solid var(--line)}
+.cycleFact b{font-weight:630;font-size:1.02em}
+.cycleFact span{font-size:.93em;color:var(--body)}
+.cycleCase[open] summary{background:var(--soft)}
+.cycleCase[open] .cycleFact{border-left-color:currentColor}
+.cycleCase[open] .cycleFact b{color:var(--teal)}
+.cycleProof{padding:13px 20px 10px}
+.text .cycleProof p,.reading article.text .cycleProof p{font-size:1em;line-height:1.78;color:var(--ink);margin:0 0 8px}
+.cycleLinks{flex-wrap:wrap;gap:0 18px;line-height:1.5}
+.cycleLinks a{min-height:44px;color:var(--teal);gap:4px;font-size:max(.91rem,.9em);font-weight:560}
+.cycleLinks a svg,.openCases svg{flex:none}
+.cycleNext{margin-bottom:1.2em}
+.openCases,.deskLinks{margin:1.2em 0;gap:10px}
+.openCases,.deskLinks a{min-height:49px;font-weight:570;font-size:max(.98rem,.94em);border-radius:12px;line-height:1.5}
+.openCases{color:var(--teal);background:var(--soft);padding:12px 16px}
+.openCases svg:last-child{margin-left:auto}
+.deskLinks{flex-wrap:wrap}
+.deskLinks a{justify-content:center;gap:6px;border:1px solid var(--line);padding:9px 16px;color:var(--teal)}
+.deskLinks a.onlineDesk{background:var(--teal);color:var(--paper);border-color:var(--teal)}
+@media(hover:hover){
+ .cycleCase:not([open]) summary:hover{background:var(--back)}
+ .cycleLinks a:hover,.openCases:hover,.deskLinks a:hover{text-decoration:underline;text-underline-offset:4px}
+}
+@media screen and (max-width:920px){
+ .cyclePanel{margin:20px 0 18px}
+ .caseBand{padding:12px 14px}
+ .cycleCase summary{padding:16px 13px;gap:10px}
+ .cycleMark{font-size:1.02em;min-width:2.9em}
+ .cycleCase:nth-of-type(-n+2) .cycleMark{font-size:1.34em;min-width:2.21em}
+ .cycleFact{padding-left:11px;gap:3px}
+ .cycleFact b{font-size:.96em}
+ .cycleFact span{font-size:max(.9rem,.86em)}
+ .cycleLinks{gap:1px 14px}
+ .cycleProof{padding:14px 14px 9px}
+ .cycleLinks a{font-size:max(.95rem,.91em)}
+ .deskLinks{display:grid;grid-template-columns:1fr}
+ .openCases{padding:12px}
+ .cyclePanel .cycleCase summary:active{background:var(--soft)}
+}
+@media screen and (max-width:365px){
+ .cycleCase summary{gap:7px;padding:14px 9px}
+ .cycleFact{padding-left:8px}
+ .caseBand span{font-size:.8em}
+ .cycleMark{font-size:.94em}
+ .cycleCase:nth-of-type(-n+2) .cycleMark{font-size:1.23em}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ .cycleCase summary>svg{transition:transform .18s ease-out}
+ .cycleCase[open] .cycleProof{animation:surface .18s ease-out both}
+}
+@media print{
+ .cyclePanel{overflow:visible;border:0}
+ .cycleCase{break-inside:avoid}
+ .cycleCase summary>svg,.caseBand span,.cycleLinks,.deskLinks,.openCases{display:none}
+ .cycleCase .cycleProof{display:block}
+ .cycleCase summary,.cycleProof{padding:8px 0}
+}
+
+.cycleSwitch{margin:1.1rem 0 1rem}
+.cycleSwitch strong{font-weight:580;font-size:.94em}
+.cycleSwitch>div{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:10px;margin-top:8px}
+.cycleSwitch a{display:flex;flex-direction:column;justify-content:center;line-height:1.5;gap:3px;padding:13px 16px;color:var(--body);background:var(--paper);border:1px solid var(--line);border-radius:12px;text-decoration:none}
+.cycleSwitch a[aria-current]{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal);background:var(--soft);color:var(--teal)}
+.cycleSwitch b{display:flex;gap:3px;justify-content:space-between;align-items:center;color:var(--ink);font-weight:630}
+.cycleSwitch a[aria-current] b{color:var(--teal)}
+.cycleSwitch span{font-size:.9em}
+.cycleSwitch svg{color:var(--teal);flex:none}
+.cycleSwitch a:hover{border-color:var(--teal)}
+.reading .text .definition.cycleIntro{font-size:1em;line-height:1.75}
+.cycleIntro+.cyclePanel{margin-top:1em}
+.cycleCase:nth-of-type(3) .cycleMark:has(small){font-size:1.55em;min-width:2.2em}
+.nextPage{margin-left:12px}
+@media(max-width:540px){
+ .cycleSwitch a{padding:.6em .68em;gap:1px}
+ .cycleSwitch>div{gap:8px}
+ .cycleSwitch b{font-size:.95em}
+ .cycleSwitch span{font-size:.85em}
+ .cycleCase:nth-of-type(3) .cycleMark:has(small){font-size:1.4em}
+}
+@media(max-width:365px){
+ .cycleSwitch a{padding:.6em .5em}
+ .cycleSwitch b{font-size:.9em}
+ .cycleSwitch span{font-size:.8em}
+ .cycleSwitch svg{width:13px}
+ .cycleCase:nth-of-type(3) .cycleMark:has(small){font-size:1.23em}
+ body[data-font=large] .cycleSwitch>div{grid-template-columns:auto}
+}
+@media print{
+ .cycleSwitch a:not([aria-current]),.cycleSwitch svg,.cycleSwitch strong{display:none}
+ .cycleSwitch>div{display:block}
+}
+
+
+.waterIndex{margin:1.15rem 0;background:var(--back);border:1px solid var(--line);border-radius:15px;padding:18px;font-size:1em;line-height:1.65}
+.waterIndex strong{display:block;line-height:1.62;font-weight:630;color:var(--ink)}
+.waterIndex>div{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0 8px}
+.reading .text .waterIndex a,.waterIndex a{color:var(--teal);font-size:.95em;text-decoration:none}
+.waterIndex>div a{display:flex;align-items:center;gap:9px;min-height:46px;line-height:1.45;padding:8px 10px;border:1px solid var(--line);background:var(--paper);border-radius:9px}
+.waterIndex>div a small{white-space:nowrap;flex:none;font-size:.85em;letter-spacing:0;font-weight:680;color:var(--body);font-variant-numeric:tabular-nums}
+.waterIndex>div a[aria-current],.waterIndex>div a:hover{border-color:var(--teal);background:var(--soft)}
+.waterIndex a.chartLink{display:flex;align-items:center;min-height:44px;font-weight:600;line-height:1.6}
+.waterIndex>span{display:block;color:var(--body);font-size:.89em}
+.waterIndex>span a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline!important;text-underline-offset:4px}
+.waterIndex.inlineTopics{padding:0;border:0;border-radius:0;background:transparent;font-size:.94em}
+@media(max-width:560px){
+ .waterIndex{padding:13px 11px;font-size:.96em}
+ .waterIndex>div{gap:6px}
+ .waterIndex>div a{gap:5px;padding:8px 6px}
+ .waterIndex>div a small{font-size:.8em}
+ .waterIndex>span a{display:flex;width:fit-content}
+}
+@media(max-width:600px){
+ .waterIndex>div a small{display:none}
+ .waterIndex>div a{justify-content:center;text-align:center}
+}
+@media(max-width:359px){
+ .waterIndex>div a{font-size:.89em}
+ body[data-font=large] .waterIndex>div{grid-template-columns:1fr}
+}
+@media print{.waterIndex{display:none}}
+
+
+.speedList{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);background:var(--paper);border-radius:13px;margin:13px 0 14px;padding:13px 0;text-align:center}
+.speedList.routeLegs{grid-template-columns:1fr 1fr 1.2fr}
+.speedList>div{display:grid;align-content:space-between;gap:5px}
+.speedList>div+div{border-left:1px solid var(--line)}
+.speedList dt{color:var(--body);font-size:.89em;font-weight:550;line-height:1.45}
+.speedList dd{margin:0;white-space:nowrap;color:var(--teal);font-variant-numeric:tabular-nums;font-size:1.28em;line-height:1.32;font-weight:680}
+.speedList dd span{display:inline;margin:0;font-size:.7em;font-weight:530}
+@media(max-width:440px){
+ .speedList.routeLegs dt{font-size:.76em}
+}
+@media(max-width:380px){
+ .speedList.routeLegs{display:block;padding:3px 13px}
+ .speedList.routeLegs>div{display:flex;align-items:center;justify-content:space-between;min-height:46px;border:0}
+ .speedList.routeLegs>div+div{border-top:1px solid var(--line)}
+ .speedList.routeLegs dt{font-size:.9em}
+ .speedList dd{font-size:1.15em}
+}
 </style>
 <meta property="og:title" content="深圳海事知识库 · 乘船安全、法规与案例">
 <meta property="og:description" content="查阅公众出行指南、海事裁判、典型事故与法规来源。">
@@ -1192,8 +1347,8 @@ body:not(.night) .searchbar button:hover,.comparebar button.primary:hover{backgr
 @media print{.readPlain details:not([open]),.readPlain nav,.readPlain .interactive,.readPlain h2 a{display:none}}</style><div class="readPlain" id="contents"><h1>深圳海事知识库 · 文字版</h1>
 <p>本页无需脚本，可用浏览器的“在页面中查找”搜索标题。点开标题即可阅读正文、查阅来源。</p>
 <p class="aid">中国大陆水上遇险请拨 <a href="tel:12395">12395</a>。尽快说明位置、险情、人数和回拨号码。<a href="https://szjgdj.sz.gov.cn/home/ztzl/mxq/jmlb/content/post_1669999.html">深圳海事局答复</a></p>
-<div class="links"><a href="https://01lovesyou.github.io/-maritime-knowledge-/#/trip">联网按航线查船班与儿童票</a> <a href="https://01lovesyou.github.io/-maritime-knowledge-/#/outings">联网查看约船出海提示</a> <a href="#ask-sz-crew-pay">深圳船员维权咨询</a> <a href="https://www.msa.gov.cn/325fdc0892b44313a63ee5c165be98ec/index.jhtml">深圳海事局 · 航行警告</a> <a href="https://www.msa.gov.cn/9a9209e87533462e8ca46a13b1709752/index.jhtml">深圳海事局 · 航行通告</a> <a href="https://weather.sz.gov.cn/qixiangfuwu/zhuanxiangfuwu/haiyangqixiang/?sign=1">深圳市气象局 · 海洋气象与潮汐</a> <a href="https://www.sz.msa.gov.cn/">深圳海事局官网</a> <a href="https://www.msa.gov.cn/html/cnmsa/hxaq/aqxx/hxjg/index.html">航行警告</a> <a href="https://www.msa.gov.cn/html/cnmsa/hxaq/aqxx/hxtg/index.html">航行通告</a></div>
-<nav><a href="#lib-answer">乘船、滨海与船员问答 · 67</a> <a href="#lib-law">法规、公约与标准 · 76</a> <a href="#lib-ruling">海事裁判 · 11</a> <a href="#lib-case">事故复盘 · 39</a> <a href="#lib-term">海事词典 · 36</a> <a href="#lib-exercise">教学情景 · 4</a></nav>
+<div class="links"><a href="https://01lovesyou.github.io/-maritime-knowledge-/#/trip">联网按航线查船班与儿童票</a> <a href="https://01lovesyou.github.io/-maritime-knowledge-/#/outings">联网查看约船出海提示</a> <a href="#sz-navigation">深圳航行规定与限速图</a> <a href="#ask-crew-year">海事记分跨年</a> <a href="#ask-fisher-year">海洋渔业记分跨年</a> <a href="#ask-service-move">业务新入口</a> <a href="#ask-sz-crew-pay">深圳船员维权咨询</a> <a href="https://www.msa.gov.cn/325fdc0892b44313a63ee5c165be98ec/index.jhtml">深圳海事局 · 航行警告</a> <a href="https://www.msa.gov.cn/9a9209e87533462e8ca46a13b1709752/index.jhtml">深圳海事局 · 航行通告</a> <a href="https://weather.sz.gov.cn/qixiangfuwu/zhuanxiangfuwu/haiyangqixiang/?sign=1">深圳市气象局 · 海洋气象与潮汐</a> <a href="https://www.sz.msa.gov.cn/">深圳海事局官网</a> <a href="https://www.msa.gov.cn/html/cnmsa/hxaq/aqxx/hxjg/index.html">航行警告</a> <a href="https://www.msa.gov.cn/html/cnmsa/hxaq/aqxx/hxtg/index.html">航行通告</a></div>
+<nav><a href="#lib-answer">乘船、滨海与船员问答 · 70</a> <a href="#lib-law">法规、公约与标准 · 78</a> <a href="#lib-ruling">海事裁判 · 11</a> <a href="#lib-case">事故复盘 · 39</a> <a href="#lib-term">海事词典 · 36</a> <a href="#lib-exercise">教学情景 · 4</a></nav>
 <p>独立公益选编，非深圳海事局官方网站。优先采用深圳海事局及所属单位发布、官网收录或公开答复的资料。法规含历史版本，具体效力请核对官方文本。事故与裁判摘要供学习，教学情景单列。天气、航行警告和通告请以主管机关最新发布为准。</p>
 <section id="lib-answer"><h2>乘船、滨海与船员问答 <a href="#contents">回目录 ↑</a></h2><details id="ask-sz-capacity"><summary>〔深圳海事收录〕在深圳坐海上观光小船，怎么看有没有超载？</summary>
 <small>范围　深圳海域</small>
@@ -1465,17 +1620,17 @@ body:not(.night) .searchbar button:hover,.comparebar button.primary:hover{backgr
 
 
 
-<div><a href="https://www.sz.msa.gov.cn/zcwj/2226532.jhtml">交通运输部海事局 · 海船开航“一件事”通告及 7 份附件（深圳海事局收录）</a> · <a href="https://cj.msa.gov.cn/xxgk/xxgkml/zwtg/202607/t20260702_3569946_slhxq.shtml">另查 · 长江海事局 · 通告全文及附件</a>　</div></details><details id="ask-crew-points"><summary>〔深圳海事收录〕船员记满 15 分怎么办？到年底会自动清零吗？</summary>
+<div><a href="https://www.sz.msa.gov.cn/zcwj/2226532.jhtml">交通运输部海事局 · 海船开航“一件事”通告及 7 份附件（深圳海事局收录）</a> · <a href="https://cj.msa.gov.cn/xxgk/xxgkml/zwtg/202607/t20260702_3569946_slhxq.shtml">另查 · 长江海事局 · 通告全文及附件</a>　</div></details><details id="ask-crew-points"><summary>〔深圳海事收录〕船员记满 15 分怎么办？到哪里报名培训和考试？</summary>
 <small>范围　按中国海事局两个版本分别整理。涉及跨年度处理，请持相关文书向办理记分的海事管理机构确认。</small>
 
 
 
-<p>记满 15 分，不能只等跨年清零。应按海事管理机构的要求参加 5 日法规培训或学习并考试。适任证书被扣留、未经考试合格，不能继续在船上服务。</p>
-<p><strong>先核对记分周期</strong>　两个版本均以公历年为一个周期。2015 年版规定，周期内累计未达 15 分的分值重新起算。新版明确，周期届满时实时记分未达 15 分才予以清除。</p><p><strong>到哪里报名</strong>　2016 年至 2026 年，报名地包括最后被记分地、船员注册地或适任证书签发地。自 2027 年起，新版第十二条列出最后被记分地和适任证书签发地两处的海事管理机构。</p><p><strong>还需要参加适任能力考核吗</strong>　以下任一种情形都需要加考。一个周期内至少两次达到 15 分，连续两个周期各达到 15 分，或连续两个周期累计达到 40 分。</p><p><strong>考试通过以后</strong>　相应考试考核合格后，按规定发还或协助发还适任证书，记分重新起算。新版明确扣留所有适任证书也包括限制电子证书使用。</p>
+<p>按海事记分办法，记满 15 分应按要求参加 5 日法规培训或学习并考试。因满分被扣留适任证书、未经考试合格，不能继续在船上服务。</p>
+<p><strong>先核对记分周期</strong>　每个周期从 1 月 1 日到 12 月 31 日。按 2015 年版，周期内累计未达 15 分的分值重新起算。2027 年起，新版明确清除的是周期届满时未达 15 分的实时记分。</p><p><strong>到哪里报名</strong>　2016 年至 2026 年，报名地包括最后被记分地、船员注册地或适任证书签发地。自 2027 年起，新版第十二条列出最后被记分地和适任证书签发地两处的海事管理机构。</p><p><strong>还需要参加适任能力考核吗</strong>　以下任一种情形都需要加考。一个周期内至少两次达到 15 分，连续两个周期各达到 15 分，或连续两个周期累计达到 40 分。</p><p><strong>考核没通过，多久可以再申请</strong>　按 2015 年配套通知，重新参加培训和考试的间隔不得少于 2 个月。2027 年起按新版第十三条，理论考试或适任能力考核不合格的，可在 2 个月后重新申请法规学习和考试考核。跨年办理请向实施机关核实。</p><p><strong>考试通过以后</strong>　相应考试考核合格后，按规定发还或协助发还适任证书，记分重新起算。自 2027 年起，扣留所有适任证书也包括限制电子证书使用。</p>
 
 
 
-<div><a href="https://www.sz.msa.gov.cn/u/cms/portal_wai/old/InfoWF/130924608136072106.pdf#page=3">中国海事局 · 2015 年版第九至十五条（深圳海事局收录）</a> · <a href="https://www.zj.msa.gov.cn/ZJ/zwgk/gkml/zcwj/flfg/202611/P020261130543968817620.pdf#page=2">中国海事局 · 2026 年版第九至十四条（浙江海事局收录）</a>　</div></details><details id="ask-penalty"><summary>〔深圳海事收录〕第一次被查到海事违法，就一定能免罚吗？</summary>
+<div><a href="https://www.sz.msa.gov.cn/u/cms/portal_wai/old/InfoWF/130924608136072106.pdf#page=3">中国海事局 · 2015 年版第九至十五条（深圳海事局收录）</a> · <a href="https://xxgk.mot.gov.cn/2020/jigou/haishi/202006/t20200630_3319180.html">另查 · 中国海事局 · 2015 年配套通知第五部分第六项</a> · <a href="https://www.zj.msa.gov.cn/ZJ/zwgk/gkml/zcwj/flfg/202611/P020261130543968817620.pdf#page=2">中国海事局 · 2026 年版第九至十四条（浙江海事局收录）</a>　</div></details><details id="ask-penalty"><summary>〔深圳海事收录〕第一次被查到海事违法，就一定能免罚吗？</summary>
 <small>范围　全国通用，海事事项另查专项清单</small>
 
 
@@ -1536,16 +1691,16 @@ body:not(.night) .searchbar button:hover,.comparebar button.primary:hover{backgr
 
 
 <div><a href="https://www.sz.msa.gov.cn/u/cms/portal_wai/202208/1659347591549.pdf#page=3">中国海事局 · 游艇操作人员培训、考试和发证办法第四、第九至十一条（深圳海事局收录）</a> · <a href="https://www.sz.msa.gov.cn/u/cms/portal_wai/202208/1659347591549.pdf#page=4">第十条后半部分和第十一条 · 考试成绩及申领材料</a>　</div></details><details id="ask-yacht-electronic"><summary>〔深圳海事收录〕游艇驾驶证有电子版吗？旧版证书还有效吗？</summary>
-<small>范围　深圳海事局收录发证办法。电子证照查询平台及旧证过渡安排依据中国海事局通告。</small>
+<small>范围　深圳海事局收录发证办法。旧证过渡及查询方式见中国海事局 2024 年第 6 号通告与海事“一网通办”后续公告。</small>
 
 
 
-<p>新版游艇操作人员适任证书可在海事通 App、海事“一网通办”或中国海事局综合服务系统查询电子证照。2024 年 6 月 1 日前签发的证书，在有效期内仍有效。</p>
-<p><strong>看电子证件</strong>　第四条认可海事管理机构签发的有效证书或等效电子证件。新版证书启用日期和查询平台见中国海事局 2024 年第 6 号通告。</p><p><strong>看期限与范围</strong>　核对证书的截止日期和可驾驶的范围。若证书已经过期，先按规定办理再有效。</p>
+<p>可通过海事通 App 或海事“一网通办”查询新版游艇操作人员适任证书的电子证照。2024 年 6 月 1 日前签发的旧版证书，在有效期内仍然有效。</p>
+<p><strong>为什么旧通告里还有第三个入口</strong>　2024 年第 6 号通告曾列出三个查询平台。海事“一网通办”后来公告，原综合服务系统于 2026 年 1 月 16 日下线。查新版电子证照请使用上述两个渠道。</p><p><strong>看期限与范围</strong>　发证办法第四条认可有效证书或等效电子证件。请核对截止日期和准许驾驶的范围。已过期的证书，先核实再有效或重新考试的要求。</p>
 
 
 
-<div><a href="https://www.sz.msa.gov.cn/u/cms/portal_wai/202208/1659347591549.pdf#page=1">中国海事局 · 游艇操作人员培训、考试和发证办法第四条（深圳海事局收录）</a> · <a href="https://www.sh.msa.gov.cn/hsfg/content.jspx?cid=172dec56d6ca4284a15f459d43d2b2af">中国海事局第 6 号通告 · 新旧证书衔接与查询渠道</a>　</div></details><details id="ask-yacht-type"><summary>〔深圳海事收录〕深圳海边说的“游艇出海”和载客休闲船，是同一类船吗？</summary>
+<div><a href="https://www.sz.msa.gov.cn/u/cms/portal_wai/202208/1659347591549.pdf#page=1">中国海事局 · 游艇操作人员培训、考试和发证办法第四条（深圳海事局收录）</a> · <a href="https://zwfw.msa.gov.cn/zwfw/c100048/202512/05bf52c1c36347f292e9447756847775.shtml">另查 · 海事“一网通办” · 关于综合服务系统下线的公告</a> · <a href="https://www.zj.msa.gov.cn/WZ/tzgg/202405/P020251203829716888301.pdf">中国海事局 2024 年第 6 号通告 · 新旧证书过渡与电子证照</a>　</div></details><details id="ask-yacht-type"><summary>〔深圳海事收录〕深圳海边说的“游艇出海”和载客休闲船，是同一类船吗？</summary>
 <small>范围　深圳休闲船舶与国家游艇规章的概念对照。实际船舶类别和经营资格须按证书及主管机关规定确认。</small>
 
 
@@ -1815,13 +1970,33 @@ body:not(.night) .searchbar button:hover,.comparebar button.primary:hover{backgr
 
 
 
-<div><a href="https://www.yantian.gov.cn/cn/zjyt/jjyt/bmxx/content/post_13056808.html">深圳市盐田区司法局 · 第三届深圳法律服务博览会报道，2026 年 11 月 6 日</a> · <a href="https://xxgk.mot.gov.cn/xzgfxwj/202303/t20230315_3775250.html">另查 · 交通运输部 · 第二条的适用范围和例外</a>　</div></details><details id="ask-crew-deduction"><summary>船员一次被记 8 分，还能申请学法减分吗？</summary>
+<div><a href="https://www.yantian.gov.cn/cn/zjyt/jjyt/bmxx/content/post_13056808.html">深圳市盐田区司法局 · 第三届深圳法律服务博览会报道，2026 年 11 月 6 日</a> · <a href="https://xxgk.mot.gov.cn/xzgfxwj/202303/t20230315_3775250.html">另查 · 交通运输部 · 第二条的适用范围和例外</a>　</div></details><details id="ask-crew-year"><summary>船员记分到年底会清零吗？</summary>
+<small>范围　船员违法记分。下面是模拟情形，不能据此判断个人证书状态。涉及跨期、记录未办结或另有行政处罚的，请以文书和办理机关的确认为准。</small>
+
+
+
+<p>海事记分按公历年计算。全年未满 15 分，期满重新起算。因满分被扣证，跨年仍须完成学习和考试。渔政记分请看海洋渔业规则。</p>
+<p><strong>模拟一 · 14 分，全年未满分</strong>　记分周期为每年 1 月 1 日至 12 月 31 日。当年所有事项已办完，全年累计 14 分，期间未达到过 15 分。按 2015 年版第四、九条，未满 15 分的分值重新起算。2027 年起按新版第四条，周期届满时实时记分未满 15 分的，予以清除。</p><p><strong>模拟二 · 15 分，扣证后还没考过</strong>　同一周期累计达到 15 分，适任证书已被扣留，考试还没通过。即使到了下一年，未经考试合格仍不得在船上继续服务。按要求参加 5 日法规培训或学习及考试，符合条件的还须接受适任能力考核。</p><p><strong>模拟三 · 12 月发生，次年 1 月收文</strong>　12 月发生的行为，次年 1 月才收到文书。先核对文书中记分和处罚决定的日期。按 2027 年起施行的新版第七条，与处罚同时实施的，记分日期与处罚决定日期一致。仅记分时看《船员违法记分告知书》。新旧办法交替期间，请向办理机关核实适用版本和所属周期。</p><p><strong>办事前，先问清这三件事</strong>　核对文书上记载的日期和作出决定的机关。向办理机关确认这笔记分算在哪个周期、是否还有事项未处理，以及是否需要参加学习或考试。本站不能查询个人记录。</p>
+
+
+
+<div><a href="https://www.zj.msa.gov.cn/ZJ/zwgk/gkml/zcwj/flfg/202611/P020261130543968817620.pdf">中国海事局 · 《船员违法记分办法》第四、七、九、十三、十四、二十条（2027 年起施行）</a> · <a href="https://www.sz.msa.gov.cn/u/cms/portal_wai/old/InfoWF/130924608136072106.pdf#page=3">深圳海事相关资料 · 深圳海事局收录 · 2015 年版第四、九、十三、十四条</a> · <a href="https://xxgk.mot.gov.cn/2020/jigou/haishi/202006/t20200630_3319180.html">中国海事局 · 2015 年配套通知第三部分，查当时的记载方式</a>　</div></details><details id="ask-fisher-year"><summary>海洋渔业船员记分到年底会清零吗？</summary>
+<small>范围　适用于海洋渔业船员。2022 年 6 月 1 日起施行。以下为模拟情形，按本地实施细则和渔政执法机构的记分文书核实。不能直接套用于内陆渔业。</small>
+
+
+
+<p>在海洋渔业船舶上工作、持海洋渔业船员证书，按渔政的 12 分规则核对。未满 12 分，还要看行政处罚是否全部履行完毕。内陆渔业另查本省规定。</p>
+<p><strong>模拟一 · 9 分，处罚均已履行完毕</strong>　同一公历年累计记 9 分。到 12 月 31 日，行政处罚都已履行完毕，下一周期从零起算。首次领证当年从证书签发日算到当年年底。</p><p><strong>模拟二 · 9 分，仍有处罚未履行完毕</strong>　本周期两笔记分分别为 6 分和 3 分。6 分对应的行政处罚已履行完毕，3 分对应的处罚到年底还没履行完毕。转入下一周期的是这笔 3 分。请核对各笔记录。</p><p><strong>模拟三 · 12 分，证书已被扣留</strong>　自扣证之日起 6 个月内，向最后记分的渔政执法机构或原证书签发机构申请培训，并参加考试。考试合格、证书发还后重新起算。无正当理由逾期未申请有证书被公告失效的风险。</p><p><strong>记分有异议，找谁复核？</strong>　可向作出记分决定的渔政执法机构提出复核，该机构应在 10 个工作日内告知复核结果。先核对记分文书、处罚履行情况和证书。内陆渔业船员请向本省渔业渔政主管部门核实适用规定。</p>
+
+
+
+<div><a href="https://www.moa.gov.cn/nybgb/2022/202204/202206/P020220608343607927153.pdf#page=51">农业农村部 · 《海洋渔业船员违法违规记分办法》第二、四、九、十、十三、十七至十九条，公报第 51 至 53 页</a> · <a href="https://www.moa.gov.cn/nybgb/2022/202204/202206/P020220608343607927153.pdf#page=52">农业农村部公报 · 第 52 页，记分结转、培训与复核</a>　</div></details><details id="ask-crew-deduction"><summary>船员一次被记 8 分，还能申请学法减分吗？</summary>
 <small>范围　减分学习条款自 2027 年 1 月 1 日实施。本站自测仅供学习，不能抵扣实际记分。</small>
 
 
 
-<p>2027 年 1 月 1 日起实施的办法规定，同一周期有一次记 8 分或以上的记录，就不能在该周期申请参加减分学习。要看单次记录和累计分值两项。</p>
-<p><strong>同样是 8 分，有什么不同</strong>　假设在 2027 年同一周期内，一次记 8 分会触发单次限制。两次分别记 4 分，合计也是 8 分，但没有触发这项限制，还要核对其他条件。</p><p><strong>申请前还要核对什么</strong>　需完成当前记分处理且累计未满 15 分。有未处理的相关违法记录、本周期参加过法规学习，或最近两个周期参加相关学习及考试时有弄虚作假、冒名顶替记录的，也不能申请。</p><p><strong>怎样申请</strong>　按中国海事局公布的线上渠道申请参加减分学习。参加海事管理机构组织的网上学习并通过考试后，可申请扣减已记分值。一个周期累计最多扣减 8 分。</p>
+<p>按 2027 年 1 月 1 日起施行的办法，同一周期有一次记 8 分或以上的记录，就不能在该周期申请减分学习。累计已满 15 分的船员应按满分程序参加法规学习和考试。</p>
+<p><strong>同样是 8 分，有什么不同</strong>　假设在 2027 年同一周期内，一次记 8 分会触发单次限制。两次分别记 4 分，合计也是 8 分，但没有触发这项限制，还要核对其他条件。</p><p><strong>申请前还要核对什么</strong>　需完成当前记分处理且累计未满 15 分。有未处理的相关违法记录、本周期参加过法规学习，或最近两个周期参加相关学习及考试时有弄虚作假、冒名顶替记录的，也不能申请。</p><p><strong>怎样申请</strong>　向中国海事局公布的线上渠道申请参加减分学习。完成海事管理机构组织的网上学习并通过考试后，可申请扣减已记分值。一个周期累计最多扣减 8 分。请核实当地受理安排，本站答题不能减分。</p>
 
 
 
@@ -1840,8 +2015,8 @@ body:not(.night) .searchbar button:hover,.comparebar button.primary:hover{backgr
 
 
 
-<p>两版第十五条内容不同。2015 年版讲培训和考试免费。2027 年 1 月 1 日起施行的 2026 年版，第十五条讲减分学习，免费规定移到第十八条。</p>
-<p><strong>按人还是按证计算</strong>　两版均以公历年为周期，满分 15 分。新版第五条明确，即便有多本适任证书，或担任不同职务，也按个人累计记分。</p><p><strong>满 15 分后去哪里报名</strong>　旧版第十一条列了最后被记分地、船员注册地和适任证书签发地。新版第十二条列了最后被记分地与适任证书签发地，不再单列注册地。</p><p><strong>电子证书会受影响吗</strong>　新版第九条规定，周期内累计达到 15 分要扣留所有船员适任证书。第十九条明确电子证书将限制使用。</p><p><strong>学习减分有什么条件</strong>　按新版第十五、十六条，处理完当前记分、累计未满 15 分，还要逐项核对不得参加的情形。完成规定的网上学习并通过考试后，可以申请扣减。每周期最多累计扣减 8 分。</p>
+<p>2027 年 1 月 1 日起，新版明确多本适任证书按个人累计记分。两版第十五条内容也不同。2015 年版讲培训和考试免费，2026 年版讲减分学习，免费规定移到第十八条。</p>
+<p><strong>两本证书能分开算分吗</strong>　两版均按公历年计算，满分 15 分。2015 年配套通知第七部分已经规定，担任不同职务按个人累计。2027 年起，新版第五条明确持有多本适任证书也按个人累计。</p><p><strong>满 15 分后去哪里报名</strong>　旧版第十一条列了最后被记分地、船员注册地和适任证书签发地。新版第十二条列了最后被记分地与适任证书签发地，不再单列注册地。</p><p><strong>电子证书会受影响吗</strong>　自 2027 年起，周期内累计达到 15 分应扣留全部船员适任证书。新版第十九条明确包括限制电子证书使用。发还或协助发还适任证书时，也包括解除这一限制。</p><p><strong>学习减分有什么条件</strong>　按新版第十五、十六条，处理完当前记分、累计未满 15 分，还要逐项核对不得参加的情形。完成规定的网上学习并通过考试后，可以申请扣减。每周期最多累计扣减 8 分。</p>
 
 
 
@@ -1865,17 +2040,27 @@ body:not(.night) .searchbar button:hover,.comparebar button.primary:hover{backgr
 
 
 
-<div><a href="https://www.cmskchp.com/common?code=CCXZ">蛇口邮轮母港 · 乘船须知中各航线的改签与退票服务</a> · <a href="https://www.szairport.com/szairport/kechuan/zlm_tt.shtml">另查 · 深圳机场官网 · 客船与码头咨询</a>　</div></details></section><section id="lib-law"><h2>法规、公约与标准 <a href="#contents">回目录 ↑</a></h2><details id="sz-navigation"><summary>〔深圳海事发布〕深圳水域船舶安全航行规定</summary>
-<small>范围　深圳海事局管辖海域及内河通航水域</small>
+<div><a href="https://www.cmskchp.com/common?code=CCXZ">蛇口邮轮母港 · 乘船须知中各航线的改签与退票服务</a> · <a href="https://www.szairport.com/szairport/kechuan/zlm_tt.shtml">另查 · 深圳机场官网 · 客船与码头咨询</a>　</div></details><details id="ask-service-move"><summary>海事综合服务系统打不开，业务到哪里办？</summary>
+<small>范围　原综合服务系统入口调整。入口变更不改变具体业务的受理条件。账号信息只在官方平台填写。</small>
+
+
+
+<p>原综合服务系统已公告于 2026 年 1 月 16 日下线。船员申报、船舶检验、进出港报告和船舶登记从海事“一网通办”进入。航运公司安全管理业务另走海事通电脑端。</p>
+<p><strong>船员和船舶业务</strong>　海事“一网通办”承接船员电子申报系统、船舶检验管理信息系统、船舶进出港报告系统及船舶登记系统的入口。</p><p><strong>航运公司安全管理</strong>　使用法人或船舶用户登录海事通电脑端。依次进入“事项办理”“安全业务”“航运企业数字化服务”。</p><p><strong>仍然找不到入口</strong>　可拨打公告列出的系统服务热线 400-010-0220。办理进度、记分归属和证书效力请向办理事项的海事管理机构核实。</p>
+
+
+
+<div><a href="https://zwfw.msa.gov.cn/zwfw/c100048/202512/05bf52c1c36347f292e9447756847775.shtml">中华人民共和国海事局 · 海事“一网通办”《关于综合服务系统下线的公告》</a> · <a href="https://hst-web.msa.gov.cn/">另查 · 海事通电脑端 · 航运公司安全管理业务</a> · <a href="https://zwfw.msa.gov.cn/">海事一网通办 · 船员及船舶业务</a>　</div></details></section><section id="lib-law"><h2>法规、公约与标准 <a href="#contents">回目录 ↑</a></h2><details id="sz-navigation"><summary>〔深圳海事发布〕深圳水域船舶安全航行规定</summary>
+<small>范围　深圳海事局管辖海域及内河通航水域。核对具体边界、船型、特别规定和最新交通管制。</small>
 <small>深海通航〔2025〕27号 · 2025年7月20日起施行，有效期2年　中华人民共和国深圳海事局</small>
 
 
-<p>从船舶进出港、航道通行到桥区航行，按所在水域查找对应规则。航速限制另见发布页附图。</p>
+<p>先确认所在水域和主管机关，再按船型、航道和作业查条文。分区限速、蛇口高速客船专用航道和东部载客休闲船舶的规定各有适用条件。</p>
 
-<p><strong>第二条、第四十五条 · 适用水域</strong>　文件中的深圳水域包括深圳海事局管辖海域和内河通航水域。相关船舶、设施及其所有人、经营人、管理人等均须核对适用要求。</p><p><strong>第五条 · 交通组织</strong>　船舶及相关单位应按规定向深圳船舶交通管理中心预报有关计划，获核准后实施并服从调度。</p><p><strong>第六至八条 · 航道与桥梁</strong>　铜鼓航道、大鹏湾深圳水域推荐航线和其他水域的富余水深要求有别。另需查桥孔和架空管线净空、进出航道和横越要求。</p><p><strong>第二十六、二十七条 · 高速客船与桥区</strong>　高速客船应主动让清其他船舶，按水域条件尽快接入推荐航线。船舶进入桥区要加强瞭望，检查操纵、通信和信号等设备状态。</p><p><strong>第四十九条 · 新旧文件衔接</strong>　本规定施行时，原桥区水域通航安全管理规定，以及2024年第1号、第4号继续实施通告同时废止。涉及具体航次还须核对最新航行警告和航行通告。</p>
+<p><strong>第一条 · 制定依据</strong>　为规范本地水域的航行、停泊和作业，依据海上交通安全法、内河交通安全管理条例、深圳市海上交通安全条例及国际海上避碰规则等制定。</p><p><strong>第二条 · 适用对象</strong>　在深圳水域进行航行、停泊、作业等相关活动的船舶、设施及其所有人、经营人、管理人，以及其他相关单位和人员。范围见第四十一、四十五条。</p><p><strong>第三条 · 实施机关</strong>　由深圳海事局各级海事管理机构负责监督实施。</p><p><strong>第四条 · 进出港条件</strong>　同时核对海事管理机构公布的安全条件和港口行政管理部门核定的码头靠泊能力。</p><p><strong>第五条 · 交通组织</strong>　航行、靠离泊、引航计划按规定向深圳船舶交通管理中心预报，经统一核准后实施，服从其组织调度。</p><p><strong>第六条 · 富余水深</strong>　航行、停泊、作业均要留足富余水深。航行时，铜鼓航道至少为实际吃水的 15%，大鹏湾深圳水域推荐航线至少为 12%。内河通航水域按《内河通航标准》核对，深圳其他水域至少为实际吃水的 10%。</p><p><strong>第七条 · 桥梁和架空管线</strong>　穿越深圳水域桥梁通航孔或架空管线时，安全富裕高度至少为 2 米。桥区另查第二十七至三十四条。</p><p><strong>第八条 · 进出与横越航道</strong>　安全可行时尽量靠右侧边缘行驶。进出航道尽量顺船流小角度，横穿时船首向尽量与航道垂直，不妨碍正常通行。掉头要保障安全并显示信号，特殊航道另查专门规定。</p><p><strong>第九条 · 拖带能力</strong>　拖船须能控制被拖物，逆流时应具备至少 2 节的对地航速能力。</p><p><strong>第十条 · 进出港前安全核查</strong>　拟使用铜鼓航道且载重吨大于 10 万吨级的船舶，或拟进入深圳水域且拖带长度达到 200 米或宽度达到 40 米的船队，以及尺寸接近航道限值、可能影响安全的其他船舶，应先经安全条件核查。核对原文全部条件。</p><p><strong>第十一条 · 分区限速</strong>　分区上限只用于划定水域，高速船除外。请先核对所在分区和适用条件。对应航速上限为A 区 8 节，B 区 10 节，C 区 12 节，D 区 15 节。狭窄航道遇横流，另须核对足够航速、缓流时段和拖轮协助要求。</p><p><strong>第十二条 · 停泊与锚地申请</strong>　选择规定的安全地点，码头系泊注意设计尺度和危险品船间距，使用锚地按规定提前申请。紧急避险、救助等需临时在其他区域停泊，应尽量避免影响他船，并向海事管理机构报告。</p><p><strong>第十三条 · 船舶并靠</strong>　先核对燃料加注、供水、维修等作业例外。一般情况下，达到 1,000 总吨或载运危险货物的船舶不得并靠，其他船舶并靠总宽度最多 30 米。</p><p><strong>第十四条 · 海上工程与补给</strong>　风电场、海洋牧场、海上平台和海洋工程相关船舶按核定航线、水域作业，在安全地点停泊、上下人员及卸载货物。</p><p><strong>第十五条 · 自主航行与装备试验</strong>　试验前准备活动方案、安全保障方案和应急预案，按规定向始发地、试验水域所在地海事管理机构报告，只在核定并公布的试验水域进行。</p><p><strong>第十六条 · 新型燃料加注</strong>　甲醇、LNG 等加注作业须按标准规范备妥作业方案、安全措施和应急预案，并在核定范围内实施。</p><p><strong>第十七条 · AIS 与北斗终端</strong>　按规定配备并开启相关安全装置，不得擅自关停、改装或拆卸。</p><p><strong>第十八条 · 捕捞、垂钓和试验</strong>　航道、港池、掉头区、警戒区、避航区、锚地和推荐航线内，禁止进行养殖、捕捞、垂钓、科学试验等可能影响海上交通安全的活动。</p><p><strong>第十九条 · 恶劣天气与交通管制</strong>　天气海况不满足进出港条件时，须遵守海事管理机构发布的交通管制措施。请查当时的官方通告和警告。</p><p><strong>第二十条 · 紧急情形</strong>　特定军事、公务任务遇紧急情况，以及紧急避险、抢险、救助等，仍以保障本船和附近船舶安全为前提。例外仅限本条规定的情形和条款。</p><p><strong>第二十一条 · 深圳西部公共航路</strong>　安全可行时尽量靠右舷一侧外缘。注意沿岸码头之间水域的进入限制。尽量避免横穿，确需穿越应遵守船首向要求，不妨碍航路内通行、不抢越他船船首。</p><p><strong>第二十二条 · 铜鼓航道附近</strong>　通过西部港区铜鼓航道附近时，另查海事管理机构公布的专门规定。</p><p><strong>第二十三条 · 追越和并排航行</strong>　1,600 总吨以上船舶在赤湾、蛇口、大铲北航道等区域不得追越或并排航行。</p><p><strong>第二十四条 · 蛇口高速客船专用航道</strong>　进出蛇口邮轮码头的高速客船应使用专用航道。按浮标之间的航段和进入港池的阶段核对上限。对应航速上限为G1 至 G8 25 节，G8 至 G10 12 节，出航道进港池 6 节。其他船舶未经海事管理机构同意不得使用该航道，也不应妨碍航道内的高速客船。</p><p><strong>第二十五条 · 大鹏湾深圳水域推荐航线</strong>　按船型和吨级核对适用性、通行方向与风流、能见度、吃水条件。航经推荐航线水域须提前 24 小时向深圳船舶交通管理中心报告。注意平洲岛附近会遇限制及 LNG、LPG 船特别要求。航线内禁止追越、掉头，请逐项核对原文九项要求。</p><p><strong>第二十六条 · 高速客船避让</strong>　应主动让清其他船舶，并根据实际情况尽快接入辖区内高速客船推荐航线。</p><p><strong>第二十七条 · 进入桥区前</strong>　加强瞭望、谨慎驾驶，保持舵、锚、主辅机、航行信号和通信等设备状态良好。</p><p><strong>第二十八条 · 桥区禁止活动</strong>　不得在桥区内追越、淌航、掉头、锚泊、试航、捕捞、采砂或从事其他可能危及桥梁安全的活动。</p><p><strong>第二十九条 · 通航孔条件</strong>　通过通航孔须符合限制要求。除维护桥梁和导助航标志的船舶外，其他船舶禁止走非通航孔。</p><p><strong>第三十条 · 单向通航孔</strong>　禁止在单向通航孔会遇，从桥靠岸一侧水域驶出的船舶优先。</p><p><strong>第三十一条 · 禁止过桥的天气条件</strong>　出现任一情形即禁止通过通航孔。气象台发出热带气旋黄色或以上预警，能见度小于 1,000 米，或风力达到限制通航等级。还须核对该桥特别规定。</p><p><strong>第三十二条 · 拖带过桥</strong>　拖带船舶、设施须先经主管机关核准安全条件，方可通过通航孔。</p><p><strong>第三十三条 · 港珠澳大桥、深中通道等</strong>　进入这些桥区水域时，须同时遵守相应桥区的特殊规定。</p><p><strong>第三十四条 · 桥区水上水下活动</strong>　须取得桥梁管理单位书面同意，向主管机关申请并按要求取得许可备案后作业。</p><p><strong>第三十五条 · 海底设施保护区</strong>　海底隧道、管道、管线和电缆保护区内禁止抛锚、拖锚。</p><p><strong>第三十六条 · 禁锚泊水域</strong>　不得在公布的禁锚泊区、警戒区、航道、桥区水域，以及深圳河福田至落马洲人行通道桥上游水域锚泊。</p><p><strong>第三十七条 · 危险货物船舶限制</strong>　本条所列危险货物船舶未经海事主管机关同意，不得进入指定大亚湾航道、锚地及其以西水域，也不得进入深圳湾公路大桥桥区及其以东深圳湾水域。范围和货类详查原文。</p><p><strong>第三十八条 · 游艇限制水域</strong>　除为避免危及游艇及人员安全外，游艇不应驶入公布的限制水域。确需在其中航行要遵守特别规定。</p><p><strong>第三十九条 · 深圳东部载客休闲船舶</strong>　在深圳东部海域从事海上载客旅游、观光、娱乐等活动的休闲船舶，航速上限 23 节，不得在划定的航行限制区域活动。紧急避险、搜寻救助等情形另须遵守特别规定。不能将这个速度套用到其他水域或船型。</p><p><strong>第四十条 · 渔船避让区域</strong>　渔船应避免进入航道、港池、掉头区、警戒区、船舶定线制等水域。确需在限制水域航行要遵守特别规定。</p><p><strong>第四十一条 · 内河通航水域边界</strong>　分别按茅洲河、深圳河所列河海分界线和上游界线确认主干流水域。其他内河水域按《内河交通安全管理条例》等另行划定。请核对原文第 9 至 10 页坐标和说明。</p><p><strong>第四十二条 · 西部船舶定线制边界</strong>　包括深圳西部公共航路、妈湾警戒区与蛇口警戒区。各边界以原文第 10 至 11 页所列坐标及连线为准。</p><p><strong>第四十三条 · 大鹏湾推荐航线边界</strong>　位于粤港分界线深圳一侧，范围由所列八点依次连线确定，不能将整个大鹏湾视为推荐航线。</p><p><strong>第四十四条 · 坐标系</strong>　文件坐标采用 2000 国家大地坐标系。</p><p><strong>第四十五条 · 深圳水域范围</strong>　指深圳海事局管辖的海域和内河通航水域。内河范围另见第四十一条。</p><p><strong>第四十六条 · 桥区范围</strong>　跨内河桥梁按桥轴线上游 400 米至下游 200 米划定。深圳湾公路大桥按大桥轴线两侧各 1,000 米范围核对。其他桥梁请查各自规定。</p><p><strong>第四十七条 · 法律责任</strong>　主管机关依法追究涉事船舶、设施、单位和人员的责任。</p><p><strong>第四十八条 · 解释机关</strong>　由中华人民共和国深圳海事局负责解释。</p><p><strong>第四十九条 · 施行与衔接</strong>　自 2025 年 7 月 20 日起施行，有效期 2 年。原桥区规定及 2024 年第 1 号、第 4 号通告同时废止。</p>
 
 
-<div><a href="https://www.sz.msa.gov.cn/flfg/2198726.jhtml">深圳海事局</a> · <a href="https://www.sz.gov.cn/cn/xxgk/xwfyr/wqhg/20250710/">深圳海事局发布会解读（深圳政府在线）</a>（解读不含完整条文及附图，原文打不开时可到深圳海事局官网按文号查找。）　</div></details><details id="sz-safety"><summary>〔深圳海事收录〕深圳市海上交通安全条例</summary>
+<div><a href="https://www.sz.msa.gov.cn/u/cms/portal_wai/202506/7CbhtzQkDMYY3gNgUsQRLy.pdf">深圳海事局 · 深海通航〔2025〕27号</a> · <a href="https://www.sz.msa.gov.cn/flfg/2198726.jhtml">另查 · 深圳海事局 · 发布通知与文件下载</a> · <a href="https://www.sz.gov.cn/cn/xxgk/xwfyr/wqhg/20250710/">深圳海事局发布会解读（深圳政府在线）</a> · <a href="https://www.sz.msa.gov.cn/u/cms/portal_wai/202506/2iwHqXPEx4w13R3u6FJoQ5.pdf">深圳海事局 · 限速示意图（PDF 约 56 MB，图注提示不宜作航行用途）</a>　</div></details><details id="sz-safety"><summary>〔深圳海事收录〕深圳市海上交通安全条例</summary>
 <small>范围　深圳海域，渔港及渔港海域另见第七十条</small>
 <small>2024年第二次修正　深圳市人民代表大会常务委员会</small>
 
@@ -2012,10 +2197,10 @@ body:not(.night) .searchbar button:hover,.comparebar button.primary:hover{backgr
 
 <p>这份办法自 2016 年 1 月 1 日施行，2027 年 1 月 1 日废止。第十五条讲的是培训与考试费用。查询 2027 年起的减分学习，请看 2026 年版第十五、十六条。</p>
 
-<p><strong>第二条 · 适用范围</strong>　本版针对违反水上交通安全、防治船舶污染水域法律和行政法规的行为实施累计记分。</p><p><strong>第四、五条 · 周期和分值</strong>　记分周期从每年 1 月 1 日到 12 月 31 日，满分 15 分。单次记分有 1、2、4、8、15 分五档。</p><p><strong>第六、七条 · 管辖与陈述申辩</strong>　由违法行为发生地海事管理机构管辖。海事管理机构应调查应记分的行为，听取当事人的陈述和申辩。</p><p><strong>第八条 · 同一行为不重复记分</strong>　一次有多种违法行为，分别计算后累计。对共同违法的船员分别记分。同一违法行为不得记分两次或以上。</p><p><strong>第九条 · 满 15 分</strong>　最后实施记分的海事管理机构应扣留适任证书，责令船员参加 5 日法规培训并考试。周期内累计未满 15 分，分值重新起算。</p><p><strong>第十条 · 哪些情况要加考</strong>　同一周期至少两次记满 15 分、连续两个周期分别记满 15 分，或连续两个周期累计达到 40 分，考试除理论部分外还包括船员适任能力考核。</p><p><strong>第十一、十二条 · 培训在哪里报名</strong>　可到最后被记分地、船员注册地或适任证书签发地的海事管理机构报名。符合条件的，收到报名后应在 15 个工作日内组织培训，内容包括管理法规、安全知识和海事案例等。</p><p><strong>第十三、十四条 · 考试与返还证书</strong>　考试合格后，海事管理机构应发还适任证书，分值重新起算。适任证书被扣留，未经考试合格，不得继续在船上服务。</p><p><strong>第十五条 · 培训与考试费用</strong>　本办法规定的法规培训和考试免费。2027 年起施行的新版第十五条另有内容，涉及减分学习。</p><p><strong>第十六条 · 施行日期</strong>　本版自 2016 年 1 月 1 日施行，同时废止 2002 年试行办法。根据新版第二十条，本版于 2027 年 1 月 1 日废止。</p>
+<p><strong>第二条 · 适用范围</strong>　本版针对违反水上交通安全、防治船舶污染水域法律和行政法规的行为实施累计记分。</p><p><strong>第四、五条 · 周期和分值</strong>　记分周期从每年 1 月 1 日到 12 月 31 日，满分 15 分。单次记分有 1、2、4、8、15 分五档。</p><p><strong>第六、七条 · 管辖与陈述申辩</strong>　第六条以违法行为发生地为管辖依据。配套通知还区分与行政处罚同时实施、单独记分等情形，详见海船员〔2015〕737号第二部分。海事管理机构须调查并听取当事人陈述申辩。</p><p><strong>第八条 · 同一行为不重复记分</strong>　一次有多种违法行为，分别计算后累计。对共同违法的船员分别记分。同一违法行为不得记分两次或以上。</p><p><strong>第九条 · 满 15 分</strong>　周期内累计达到 15 分，最后实施记分的海事管理机构应扣留适任证书，责令参加 5 日法规培训并考试。一个周期内累计未达 15 分的，分值重新起算。这一款在原文第 4 页。</p><p><strong>第十条 · 哪些情况要加考</strong>　同一周期至少两次记满 15 分、连续两个周期分别记满 15 分，或连续两个周期累计达到 40 分，考试除理论部分外还包括船员适任能力考核。</p><p><strong>第十一、十二条 · 培训在哪里报名</strong>　可到最后被记分地、船员注册地或适任证书签发地的海事管理机构报名。符合条件的，收到报名后应在 15 个工作日内组织培训，内容包括管理法规、安全知识和海事案例等。</p><p><strong>第十三、十四条 · 考试与返还证书</strong>　考试合格后，海事管理机构应发还适任证书，分值重新起算。适任证书被扣留，未经考试合格，不得继续在船上服务。</p><p><strong>第十五条 · 培训与考试费用</strong>　本办法规定的法规培训和考试免费。2027 年起施行的新版第十五条另有内容，涉及减分学习。</p><p><strong>第十六条 · 施行日期</strong>　本版自 2016 年 1 月 1 日施行，同时废止 2002 年试行办法。根据新版第二十条，本版于 2027 年 1 月 1 日废止。</p>
 
 
-<div><a href="https://www.sz.msa.gov.cn/u/cms/portal_wai/old/InfoWF/130924608136072106.pdf">深圳海事局 · 收录中国海事局印发通知和办法全文</a> · <a href="https://www.zj.msa.gov.cn/ZJ/zwgk/gkml/zcwj/flfg/202611/P020261130543968817620.pdf#page=5">另查 · 新版第二十条 · 废止日期</a>　</div></details><details id="yacht-license"><summary>〔深圳海事收录〕中华人民共和国游艇操作人员培训、考试和发证办法</summary>
+<div><a href="https://www.sz.msa.gov.cn/u/cms/portal_wai/old/InfoWF/130924608136072106.pdf">深圳海事局 · 收录中国海事局印发通知和办法全文</a> · <a href="https://www.zj.msa.gov.cn/ZJ/zwgk/gkml/zcwj/flfg/202611/P020261130543968817620.pdf#page=5">另查 · 新版第二十条 · 废止日期</a> · <a href="https://xxgk.mot.gov.cn/2020/jigou/haishi/202006/t20200630_3319180.html">2015 年版配套实施通知 · 海船员〔2015〕737号</a>　</div></details><details id="yacht-license"><summary>〔深圳海事收录〕中华人民共和国游艇操作人员培训、考试和发证办法</summary>
 <small>范围　游艇操作人员的培训、考试和发证。以下页码按深圳海事局提供的 PDF 阅读器页序标注，与文件印刷页码相差一页。</small>
 <small>海船员〔2021〕163号 · 2022年1月1日起实施　中华人民共和国海事局</small>
 
@@ -2025,7 +2210,7 @@ body:not(.night) .searchbar button:hover,.comparebar button.primary:hover{backgr
 <p><strong>第四条 · 有效证件</strong>　在我国管辖水域驾驶游艇，应持有效的游艇操作人员适任证书或等效电子证件，并接受海事管理机构监督检查。</p><p><strong>第五条 · 海上与内河</strong>　海上一等可驾驶各长度的海上游艇，海上二等限 20 米及以下。内河一等适用于内河任何适航水域，二等限内河封闭水域。内河等级和动力类型续见第 2 页。</p><p><strong>第六、七条 · 证书适用范围与有效期</strong>　按证书载明范围驾驶，核对截止日期和发证机关。证书有效期最长 5 年，以本人证件为准。</p><p><strong>第八条 · 65 周岁以上持证人</strong>　仍需驾驶的，应在证书到期前 6 个月内向有相应管理权限的海事管理机构提交合格身体条件证明，换发有效期 1 年的证书。本条有关身体条件的内容从第 2 页开始。</p><p><strong>第十条 · 理论考试和实际操作评估</strong>　理论考试满分 100 分，至少 70 分及格，实操评估也要合格。考试合格成绩有效期为 5 年。补考次数和考试成绩期限见第 3 至 4 页。</p><p><strong>第十一条 · 申请材料</strong>　先核对申请表、身份证明、合格身体条件证明或相应有效健康体检证明、照片。培训证明、原证件或委托材料等按具体业务核对。系统已有电子信息时可免交相应纸质材料。</p><p><strong>第十三条 · 变更适用范围</strong>　要完成对应的补差培训，并通过相应考试、评估。</p><p><strong>第十四条 · 持其他证书申请</strong>　持有效海船或内河船舶船长、驾驶员或引航员适任证书者，通过规定的实际操作评估后可申请相应范围的游艇驾驶证。境外证书另有条件。</p><p><strong>第十五条 · 到期和逾期</strong>　届满前 6 个月内可办理再有效。逾期未满 12 个月时可按第一款申请。请特别注意第 6 页的第二款，届满已达 12 个月时，须先通过相应实际操作评估。不能凭过期证件驾驶。</p><p><strong>第十六、十七条 · 遗失或污损</strong>　提交申请表和身份证明。污损时交回原证，遗失时提供遗失说明。可由本人申请，也可按规定委托办理。</p><p><strong>第十九条 · 内河封闭水域</strong>　指与外界没有通航联系的封闭湖泊、水库等。</p><p><strong>第二十条 · 版本</strong>　本办法于 2022 年 1 月 1 日实施，2011 年的海船员〔2011〕247 号通知同时废止。</p>
 
 
-<div><a href="https://www.sz.msa.gov.cn/u/cms/portal_wai/202208/1659347591549.pdf">深圳海事局 · 收录中国海事局办法及附件</a> · <a href="https://www.sh.msa.gov.cn/hsfg/content.jspx?cid=CBF1038433A27A51E0533A0820C64B06">另查 · 上海海事局 · 中国海事局通知及完整条文</a> · <a href="https://www.sh.msa.gov.cn/hsfg/content.jspx?cid=172dec56d6ca4284a15f459d43d2b2af">中国海事局 2024 年第 6 号通告 · 新版证书和电子证照</a>　</div></details><details id="crew-license"><summary>〔深圳海事收录〕中华人民共和国海船船员适任考试和发证规则</summary>
+<div><a href="https://www.sz.msa.gov.cn/u/cms/portal_wai/202208/1659347591549.pdf">深圳海事局 · 收录中国海事局办法及附件</a> · <a href="https://www.sh.msa.gov.cn/hsfg/content.jspx?cid=CBF1038433A27A51E0533A0820C64B06">另查 · 上海海事局 · 中国海事局通知及完整条文</a> · <a href="https://www.zj.msa.gov.cn/WZ/tzgg/202405/P020251203829716888301.pdf">中国海事局 2024 年第 6 号通告 · 证照衔接，原综合服务系统已公告下线</a>　</div></details><details id="crew-license"><summary>〔深圳海事收录〕中华人民共和国海船船员适任考试和发证规则</summary>
 
 <small>2026年第二次修正　交通运输部</small>
 
@@ -2295,17 +2480,37 @@ body:not(.night) .searchbar button:hover,.comparebar button.primary:hover{backgr
 <p><strong>第二条 · 适用范围</strong>　军用船舶、渔船、体育运动船艇及非营业游艇不适用本规则。外国籍船舶应查阅专门条款。</p><p><strong>第四至五条</strong>　规则列明的是最低要求。为保障航行和作业安全，船舶所有人仍负有必要时增加合格船员的责任。</p><p><strong>第六条</strong>　确定配员标准需综合评估船型、吨位、推进功率、航区、通航环境及值班休息安排。</p><p><strong>第七条</strong>　按附录核查航行期间船员的构成与数量。高速客船还要查阅专门的安全管理规则。</p>
 
 
-<div><a href="https://xxgk.mot.gov.cn/gz/202112/t20211224_3632873.html">交通运输部规章库</a> · <a href="https://www.sz.msa.gov.cn/u/cms/portal_wai/202312/1701411692361.pdf">深圳海事相关资料 · 海上公务船舶最低安全配员表 · 海船员〔2021〕213号</a>　</div></details><details id="crew-violation-points-2026"><summary>【2027 年起施行】船员违法记分办法（2026年版）</summary>
+<div><a href="https://xxgk.mot.gov.cn/gz/202112/t20211224_3632873.html">交通运输部规章库</a> · <a href="https://www.sz.msa.gov.cn/u/cms/portal_wai/202312/1701411692361.pdf">深圳海事相关资料 · 海上公务船舶最低安全配员表 · 海船员〔2021〕213号</a>　</div></details><details id="crew-points-notice-2015"><summary>【2027 年起废止】中华人民共和国海事局关于实施《中华人民共和国船员违法记分办法》工作事项的通知</summary>
+<small>范围　与海船员〔2015〕600号配套。2027 年 1 月 1 日起两份文件同时废止，查历史事项时请核对文书和办理时间。</small>
+<small>海船员〔2015〕737号 · 2015年12月30日公开，2027年1月1日废止　中华人民共和国海事局</small>
+
+
+<p>查原有违法记分如何记载、不同职务如何累计，以及培训考试与发还证书。配套通知的行文按事项分段，与记分办法的条号不同。</p>
+
+<p><strong>第一、二部分 · 谁来记分</strong>　与行政处罚一并实施的，由实施处罚的海事管理机构办理记分。只作记分处理的六项行为，按通知所列代码区分由行为发生地或发现地管辖。</p><p><strong>第三、四部分 · 查哪份记录</strong>　与处罚同时办理的，查行政处罚决定书中的记分记录。只实施记分的，查船员违法记分通知书。相关信息还记入船员服务簿和信息系统。</p><p><strong>第五、六部分 · 培训与发还证书</strong>　按满分规定扣证时，执法人员应交给船员参加培训通知书。考试合格后，按通知核对服务簿和系统中的记录，向扣留证书的海事管理机构领取证书。</p><p><strong>第七部分 · 多种职务和适用范围</strong>　一人担任多种职务时，记分按个人累计。依据行政处罚规定扣留或吊销船员证书的情形，不适用本通知所配套的记分办法。</p>
+
+
+<div><a href="https://xxgk.mot.gov.cn/2020/jigou/haishi/202006/t20200630_3319180.html">交通运输部政府信息公开 · 中国海事局实施通知</a> · <a href="https://www.zj.msa.gov.cn/ZJ/zwgk/gkml/zcwj/flfg/202611/P020261130543968817620.pdf#page=5">另查 · 中国海事局 · 2026 年版第二十条，查旧文件废止日期</a>　</div></details><details id="crew-violation-points-2026"><summary>【2027 年起施行】船员违法记分办法（2026年版）</summary>
 <small>范围　自 2027 年 1 月 1 日起实施。适用于依《船员条例》取得船员适任证书的人员，含引航员和游艇操作人员。</small>
 <small>海船员〔2026〕95号 · 2027年1月1日起施行　中华人民共和国海事局</small>
 
 
-<p>2027 年起，多本适任证书按个人合并记分。未满 15 分且符合条件的船员，可申请参加减分学习。单次记满 8 分或以上会影响本周期申请。</p>
+<p>自 2027 年 1 月 1 日起施行。多本适任证书按人累计记分。减分学习有单次和累计分值等限制，已达 15 分需另按规定参加法规学习和考试。</p>
 
 <p><strong>第二条 · 适用范围</strong>　本版对违反水上交通安全、防治船舶污染水域法律、行政法规和部门规章的相关行为实施累计记分。</p><p><strong>第四条 · 周期届满</strong>　每年 1 月 1 日至 12 月 31 日为一个周期，满分 15 分。周期届满时实时记分未满 15 分，予以清除。</p><p><strong>第五条 · 持多本适任证书</strong>　按个人累计记分，职务不同或证书有多本都不分开计算。单次违法记 1、2、4、8 或 15 分。</p><p><strong>第六、七条 · 管辖和告知</strong>　由违法行为发生地或发现地的海事管理机构管辖。当事人可以陈述申辩。与行政处罚一并实施时，记分日期与处罚决定日期一致。仅记分时，记入《船员违法记分告知书》。</p><p><strong>第八条 · 同一行为不重复记分</strong>　多种违法行为分别计算后累计。共同违法的船员分别记分。同一违法行为不得记分两次或以上。</p><p><strong>第九条 · 满 15 分</strong>　最后实施记分的海事管理机构应扣留其所有船员适任证书，责令参加 5 日法规学习和相应理论考试。</p><p><strong>第十条 · 学习内容</strong>　按学习和考试知识要点学习管理法规、安全知识、海事案例警示和船员职业操守等。</p><p><strong>第十一条 · 适任能力考核</strong>　同一周期至少两次记满 15 分、连续两个周期分别记满 15 分，或连续两个周期累计达到 40 分的，还要参加船员适任能力考核。</p><p><strong>第十二条 · 去哪里报名</strong>　可向最后被记分地或适任证书签发地的海事管理机构报名。符合条件的，收到报名后应在 15 个工作日内组织法规学习和考试。</p><p><strong>第十三、十四条 · 考核和返还</strong>　理论考试满分 100 分，70 分及格。理论考试或适任能力考核未通过，可在 2 个月后重新申请学习和考试考核。合格后发还或协助发还适任证书，分值重新起算。证书被扣留、未经考试合格，不得继续在船上服务。</p><p><strong>第十五条 · 减分学习</strong>　处理完当前违法记分、累计未满 15 分且符合第十六条要求，可通过中国海事局公布的线上渠道申请学习。参加海事管理机构组织的网上学习并通过考试后，可申请扣减已有记分，每个周期累计最多扣减 8 分。</p><p><strong>第十六条 · 四类情形不能申请</strong>　有未处理的相关违法记录，本周期已参加过法规学习，本周期有一次记 8 分及以上的记录，或最近两个周期内参加法规学习、减分学习及考试时有弄虚作假、冒名顶替的记录。符合其中任一项，均不得申请参加减分学习。</p><p><strong>第十七、十八条 · 学时和费用</strong>　海事管理机构应公布法规学习途径，法规学习每日不少于 6 个学时。本办法规定的法规学习、理论考试和船员适任能力考核免费。</p><p><strong>第十九条 · 电子证书</strong>　扣留适任证书包括扣留纸质证书、限制电子证书使用。发还或协助发还也包括解除电子证书使用限制。</p><p><strong>第二十条 · 施行日期</strong>　2027 年 1 月 1 日起实施。2015 年版办法及其配套实施通知（海船员〔2015〕600号、737号）同日废止。</p>
 
 
-<div><a href="https://www.zj.msa.gov.cn/ZJ/zwgk/gkml/zcwj/flfg/202611/P020261130543968817620.pdf">浙江海事局 · 办法全文</a> · <a href="https://cj.msa.gov.cn/xxgk/zc/zcfg/202612/t20261214_3634993.shtml">另查 · 中国海事局发布通知</a> · <a href="https://cj.msa.gov.cn/xxgk/zc/zcjd/202612/t20261214_3634998.shtml">中国海事局修订解读</a>　</div></details><details id="yacht-safety"><summary>游艇安全管理规定</summary>
+<div><a href="https://www.zj.msa.gov.cn/ZJ/zwgk/gkml/zcwj/flfg/202611/P020261130543968817620.pdf">中国海事局 · 《船员违法记分办法》及附件（浙江海事局收录）</a> · <a href="https://cj.msa.gov.cn/xxgk/zc/zcfg/202612/t20261214_3634993.shtml">另查 · 中国海事局发布通知</a> · <a href="https://cj.msa.gov.cn/xxgk/zc/zcjd/202612/t20261214_3634998.shtml">中国海事局修订解读</a>　</div></details><details id="marine-fisher-points"><summary>海洋渔业船员违法违规记分办法</summary>
+<small>范围　在海洋渔业船舶上工作、持有海洋渔业船员证书的职务船员和普通船员。内陆渔业需核对本省规定。各省级渔业渔政主管部门可结合实际制定实施细则。</small>
+<small>农渔发〔2022〕10号 · 2022 年 6 月 1 日起施行　农业农村部</small>
+
+
+<p>海洋渔业船员一个记分周期满分 12 分。未满 12 分时，能否从零起算还取决于行政处罚是否全部履行完毕。先确认文书的记分机关与依据。</p>
+
+<p><strong>第一至三条 · 适用对象与机关</strong>　在海洋渔业船舶上工作、持有海洋渔业船员证书的职务船员和普通船员适用。无船长证书但实际履行船长职责的船员按船长标准扣分。具体由渔政执法机构实施记分。</p><p><strong>第四、五条 · 周期和分值</strong>　通常按公历年计算。初次领证当年从发证日算到当年 12 月 31 日。满分 12 分，一次可记 12、6、3、2 或 1 分。</p><p><strong>第六至八条 · 处罚与记分</strong>　作出行政处罚决定时同步记分。一次有多项行为的分别计算。同一生产航次内多次同一行为不得重复记分。处罚决定依法变更或撤销的，记分也应相应调整。</p><p><strong>第九条 · 未满 12 分如何跨年</strong>　周期届满时累计未满 12 分，所受行政处罚均已履行完毕，下一周期从零起算。仍有处罚未履行完毕的，相应记分转入下一周期。</p><p><strong>第十、十一条 · 满分后怎么办</strong>　累计达到 12 分，由最后记分的渔政执法机构扣留渔业船员证书。自扣证起 6 个月内向该机构或原发证机构申请培训并参加考试。合格后发还证书，分值重新起算。满分至消除前的时间不计入有效服务资历。反复满分另有资历限制。</p><p><strong>第十二、十三条 · 查询与复核</strong>　记录应录入全国渔业船员违法违规记分系统。对记分有异议，可向作出记分决定的渔政执法机构提出复核，机构应在 10 个工作日内告知结果。</p><p><strong>第十四至十六条 · 培训与换证</strong>　相关机构收到申请后应在 15 个工作日内组织培训、考试。同周期两次及以上达到 12 分或连续两个周期均达到 12 分的，另有专业技能培训与考试要求。申考、晋升和换证还需核对第十五、十六条。</p><p><strong>第十七条 · 逾期风险</strong>　周期内累计达到 12 分，无正当理由逾期 6 个月未申请规定培训和考试，证书将被公告失效。继续从事渔业船舶工作的职务船员，应核对重新申领条件。</p><p><strong>第十八至二十条 · 内陆渔业和地方细则</strong>　内陆渔业船员记分办法可由省级渔业渔政主管部门参照制定。办理前先查本省规定，不能据海洋渔业的 12 分判断内陆事项。本办法自 2022 年 6 月 1 日起施行。</p>
+
+
+<div><a href="https://www.moa.gov.cn/nybgb/2022/202204/202206/P020220608343607927153.pdf#page=51">农业农村部 · 《中华人民共和国农业农村部公报》2022 年第 4 期，第 51 至 53 页</a>　</div></details><details id="yacht-safety"><summary>游艇安全管理规定</summary>
 <small>范围　中华人民共和国管辖水域内游艇航行、停泊等活动的安全和防污染管理。具体航行限制还要核对当地海事管理机构的规定与通告。</small>
 <small>交通运输部令 2008 年第 7 号公布，2023 年第 11 号令修正　交通运输部</small>
 
@@ -2455,7 +2660,7 @@ body:not(.night) .searchbar button:hover,.comparebar button.primary:hover{backgr
 <p><strong>第 5 条 · 瞭望</strong>　通过视觉、听觉和适合当时环境的一切可用手段保持正规瞭望，全面判断局面和碰撞危险。</p><p><strong>第 6 条 · 安全航速</strong>　判断航速要结合能见度、通航密度、操纵能力、风浪流和吃水等条件，并考虑雷达的性能和局限。</p><p><strong>第 7、8 条 · 判断与行动</strong>　资料不足时不能凭推测判断碰撞危险。避让行动应及早、明确，并持续核查效果，直至驶过让清。</p><p><strong>第 13 至 17 条 · 互见</strong>　先区分追越、对遇与交叉相遇，再看让路船和直航船在不同阶段各自承担的义务。</p><p><strong>第 19 条 · 能见度不良</strong>　船舶在能见度不良水域或其附近航行且互不在视线之内时，应单独查阅本条，并结合任何能见度下适用的规则。</p>
 
 
-<div><a href="https://www.imo.org/en/about/conventions/pages/colreg.aspx">国际海事组织（IMO）</a> · <a href="https://www.sz.msa.gov.cn/flfg/2198726.jhtml">深圳海事相关资料 · 深圳水域船舶安全航行规定 · 2025年7月20日施行 · 有效期2年</a> · <a href="https://tfs.mofcom.gov.cn/fgsjk/gjjmgyygl/gjysf/art/1972/art_722e352950644f73bf3d6004b996bb44.html">中文条文参考 · 商务部历史文本</a> · <a href="#sz-navigation">深圳水域航行规定导读与官方解读</a>　</div></details><details id="solas"><summary>1974年国际海上人命安全公约（SOLAS）</summary>
+<div><a href="https://www.imo.org/en/about/conventions/pages/colreg.aspx">国际海事组织（IMO）</a> · <a href="https://www.sz.msa.gov.cn/u/cms/portal_wai/202506/7CbhtzQkDMYY3gNgUsQRLy.pdf">深圳海事相关资料 · 深圳海事局 · 深圳水域船舶安全航行规定（PDF）</a> · <a href="https://tfs.mofcom.gov.cn/fgsjk/gjjmgyygl/gjysf/art/1972/art_722e352950644f73bf3d6004b996bb44.html">中文条文参考 · 商务部历史文本</a> · <a href="#sz-navigation">深圳水域航行规定导读与官方解读</a>　</div></details><details id="solas"><summary>1974年国际海上人命安全公约（SOLAS）</summary>
 
 <small>1974 年通过　国际海事组织</small>
 
@@ -3526,7 +3731,7 @@ body:not(.night) .searchbar button:hover,.comparebar button.primary:hover{backgr
 <h4>复盘思考</h4><ul><li>将油膜首次被发现、报告、围控和回收的时间分别记下。</li><li>结合油膜漂移和可用资源，讨论船岸间的配合。</li></ul>
 
 <div>虚构教学情景　</div></details></section>
-<p>本版共 233 条，整理于 2026 年 12 月 30 日。<a href="#contents">回到顶部 ↑</a></p></div></main>
+<p>本版共 238 条，整理于 2026 年 12 月 31 日。<a href="#contents">回到顶部 ↑</a></p></div></main>
 <footer></footer>
 <button id="toTop" data-action="top" aria-label="回到顶部"></button>
 <nav id="pocket" aria-label="快捷导航"></nav>
@@ -3539,11 +3744,11 @@ const laws=[
   "id": "sz-navigation",
   "name": "深圳水域船舶安全航行规定",
   "agency": "中华人民共和国深圳海事局",
-  "source": "深圳海事局",
+  "source": "深圳海事局 · 深海通航〔2025〕27号",
   "category": "规范性文件",
   "version": "深海通航〔2025〕27号 · 2025年7月20日起施行，有效期2年",
-  "scope": "深圳海事局管辖海域及内河通航水域",
-  "url": "https://www.sz.msa.gov.cn/flfg/2198726.jhtml",
+  "scope": "深圳海事局管辖海域及内河通航水域。核对具体边界、船型、特别规定和最新交通管制。",
+  "url": "https://www.sz.msa.gov.cn/u/cms/portal_wai/202506/7CbhtzQkDMYY3gNgUsQRLy.pdf",
   "sz": "深圳海事发布",
   "tags": [
    "深圳水域",
@@ -3557,29 +3762,211 @@ const laws=[
    "桥区水域",
    "航速限制",
    "富余水深",
-   "推荐航线"
+   "推荐航线",
+   "分区限速",
+   "限速示意图",
+   "蛇口高速客船专用航道",
+   "桥梁通航孔",
+   "休闲船舶",
+   "禁锚泊区"
   ],
-  "summary": "从船舶进出港、航道通行到桥区航行，按所在水域查找对应规则。航速限制另见发布页附图。",
+  "summary": "先确认所在水域和主管机关，再按船型、航道和作业查条文。分区限速、蛇口高速客船专用航道和东部载客休闲船舶的规定各有适用条件。",
   "points": [
    [
-    "第二条、第四十五条 · 适用水域",
-    "文件中的深圳水域包括深圳海事局管辖海域和内河通航水域。相关船舶、设施及其所有人、经营人、管理人等均须核对适用要求。"
+    "第一条 · 制定依据",
+    "为规范本地水域的航行、停泊和作业，依据海上交通安全法、内河交通安全管理条例、深圳市海上交通安全条例及国际海上避碰规则等制定。"
+   ],
+   [
+    "第二条 · 适用对象",
+    "在深圳水域进行航行、停泊、作业等相关活动的船舶、设施及其所有人、经营人、管理人，以及其他相关单位和人员。范围见第四十一、四十五条。"
+   ],
+   [
+    "第三条 · 实施机关",
+    "由深圳海事局各级海事管理机构负责监督实施。"
+   ],
+   [
+    "第四条 · 进出港条件",
+    "同时核对海事管理机构公布的安全条件和港口行政管理部门核定的码头靠泊能力。"
    ],
    [
     "第五条 · 交通组织",
-    "船舶及相关单位应按规定向深圳船舶交通管理中心预报有关计划，获核准后实施并服从调度。"
+    "航行、靠离泊、引航计划按规定向深圳船舶交通管理中心预报，经统一核准后实施，服从其组织调度。"
    ],
    [
-    "第六至八条 · 航道与桥梁",
-    "铜鼓航道、大鹏湾深圳水域推荐航线和其他水域的富余水深要求有别。另需查桥孔和架空管线净空、进出航道和横越要求。"
+    "第六条 · 富余水深",
+    "航行、停泊、作业均要留足富余水深。航行时，铜鼓航道至少为实际吃水的 15%，大鹏湾深圳水域推荐航线至少为 12%。内河通航水域按《内河通航标准》核对，深圳其他水域至少为实际吃水的 10%。"
    ],
    [
-    "第二十六、二十七条 · 高速客船与桥区",
-    "高速客船应主动让清其他船舶，按水域条件尽快接入推荐航线。船舶进入桥区要加强瞭望，检查操纵、通信和信号等设备状态。"
+    "第七条 · 桥梁和架空管线",
+    "穿越深圳水域桥梁通航孔或架空管线时，安全富裕高度至少为 2 米。桥区另查第二十七至三十四条。"
    ],
    [
-    "第四十九条 · 新旧文件衔接",
-    "本规定施行时，原桥区水域通航安全管理规定，以及2024年第1号、第4号继续实施通告同时废止。涉及具体航次还须核对最新航行警告和航行通告。"
+    "第八条 · 进出与横越航道",
+    "安全可行时尽量靠右侧边缘行驶。进出航道尽量顺船流小角度，横穿时船首向尽量与航道垂直，不妨碍正常通行。掉头要保障安全并显示信号，特殊航道另查专门规定。"
+   ],
+   [
+    "第九条 · 拖带能力",
+    "拖船须能控制被拖物，逆流时应具备至少 2 节的对地航速能力。"
+   ],
+   [
+    "第十条 · 进出港前安全核查",
+    "拟使用铜鼓航道且载重吨大于 10 万吨级的船舶，或拟进入深圳水域且拖带长度达到 200 米或宽度达到 40 米的船队，以及尺寸接近航道限值、可能影响安全的其他船舶，应先经安全条件核查。核对原文全部条件。"
+   ],
+   [
+    "第十一条 · 分区限速",
+    "分区上限只用于划定水域，高速船除外。请先核对所在分区和适用条件。对应航速上限为A 区 8 节，B 区 10 节，C 区 12 节，D 区 15 节。狭窄航道遇横流，另须核对足够航速、缓流时段和拖轮协助要求。"
+   ],
+   [
+    "第十二条 · 停泊与锚地申请",
+    "选择规定的安全地点，码头系泊注意设计尺度和危险品船间距，使用锚地按规定提前申请。紧急避险、救助等需临时在其他区域停泊，应尽量避免影响他船，并向海事管理机构报告。"
+   ],
+   [
+    "第十三条 · 船舶并靠",
+    "先核对燃料加注、供水、维修等作业例外。一般情况下，达到 1,000 总吨或载运危险货物的船舶不得并靠，其他船舶并靠总宽度最多 30 米。"
+   ],
+   [
+    "第十四条 · 海上工程与补给",
+    "风电场、海洋牧场、海上平台和海洋工程相关船舶按核定航线、水域作业，在安全地点停泊、上下人员及卸载货物。"
+   ],
+   [
+    "第十五条 · 自主航行与装备试验",
+    "试验前准备活动方案、安全保障方案和应急预案，按规定向始发地、试验水域所在地海事管理机构报告，只在核定并公布的试验水域进行。"
+   ],
+   [
+    "第十六条 · 新型燃料加注",
+    "甲醇、LNG 等加注作业须按标准规范备妥作业方案、安全措施和应急预案，并在核定范围内实施。"
+   ],
+   [
+    "第十七条 · AIS 与北斗终端",
+    "按规定配备并开启相关安全装置，不得擅自关停、改装或拆卸。"
+   ],
+   [
+    "第十八条 · 捕捞、垂钓和试验",
+    "航道、港池、掉头区、警戒区、避航区、锚地和推荐航线内，禁止进行养殖、捕捞、垂钓、科学试验等可能影响海上交通安全的活动。"
+   ],
+   [
+    "第十九条 · 恶劣天气与交通管制",
+    "天气海况不满足进出港条件时，须遵守海事管理机构发布的交通管制措施。请查当时的官方通告和警告。"
+   ],
+   [
+    "第二十条 · 紧急情形",
+    "特定军事、公务任务遇紧急情况，以及紧急避险、抢险、救助等，仍以保障本船和附近船舶安全为前提。例外仅限本条规定的情形和条款。"
+   ],
+   [
+    "第二十一条 · 深圳西部公共航路",
+    "安全可行时尽量靠右舷一侧外缘。注意沿岸码头之间水域的进入限制。尽量避免横穿，确需穿越应遵守船首向要求，不妨碍航路内通行、不抢越他船船首。"
+   ],
+   [
+    "第二十二条 · 铜鼓航道附近",
+    "通过西部港区铜鼓航道附近时，另查海事管理机构公布的专门规定。"
+   ],
+   [
+    "第二十三条 · 追越和并排航行",
+    "1,600 总吨以上船舶在赤湾、蛇口、大铲北航道等区域不得追越或并排航行。"
+   ],
+   [
+    "第二十四条 · 蛇口高速客船专用航道",
+    "进出蛇口邮轮码头的高速客船应使用专用航道。按浮标之间的航段和进入港池的阶段核对上限。对应航速上限为G1 至 G8 25 节，G8 至 G10 12 节，出航道进港池 6 节。其他船舶未经海事管理机构同意不得使用该航道，也不应妨碍航道内的高速客船。"
+   ],
+   [
+    "第二十五条 · 大鹏湾深圳水域推荐航线",
+    "按船型和吨级核对适用性、通行方向与风流、能见度、吃水条件。航经推荐航线水域须提前 24 小时向深圳船舶交通管理中心报告。注意平洲岛附近会遇限制及 LNG、LPG 船特别要求。航线内禁止追越、掉头，请逐项核对原文九项要求。"
+   ],
+   [
+    "第二十六条 · 高速客船避让",
+    "应主动让清其他船舶，并根据实际情况尽快接入辖区内高速客船推荐航线。"
+   ],
+   [
+    "第二十七条 · 进入桥区前",
+    "加强瞭望、谨慎驾驶，保持舵、锚、主辅机、航行信号和通信等设备状态良好。"
+   ],
+   [
+    "第二十八条 · 桥区禁止活动",
+    "不得在桥区内追越、淌航、掉头、锚泊、试航、捕捞、采砂或从事其他可能危及桥梁安全的活动。"
+   ],
+   [
+    "第二十九条 · 通航孔条件",
+    "通过通航孔须符合限制要求。除维护桥梁和导助航标志的船舶外，其他船舶禁止走非通航孔。"
+   ],
+   [
+    "第三十条 · 单向通航孔",
+    "禁止在单向通航孔会遇，从桥靠岸一侧水域驶出的船舶优先。"
+   ],
+   [
+    "第三十一条 · 禁止过桥的天气条件",
+    "出现任一情形即禁止通过通航孔。气象台发出热带气旋黄色或以上预警，能见度小于 1,000 米，或风力达到限制通航等级。还须核对该桥特别规定。"
+   ],
+   [
+    "第三十二条 · 拖带过桥",
+    "拖带船舶、设施须先经主管机关核准安全条件，方可通过通航孔。"
+   ],
+   [
+    "第三十三条 · 港珠澳大桥、深中通道等",
+    "进入这些桥区水域时，须同时遵守相应桥区的特殊规定。"
+   ],
+   [
+    "第三十四条 · 桥区水上水下活动",
+    "须取得桥梁管理单位书面同意，向主管机关申请并按要求取得许可备案后作业。"
+   ],
+   [
+    "第三十五条 · 海底设施保护区",
+    "海底隧道、管道、管线和电缆保护区内禁止抛锚、拖锚。"
+   ],
+   [
+    "第三十六条 · 禁锚泊水域",
+    "不得在公布的禁锚泊区、警戒区、航道、桥区水域，以及深圳河福田至落马洲人行通道桥上游水域锚泊。"
+   ],
+   [
+    "第三十七条 · 危险货物船舶限制",
+    "本条所列危险货物船舶未经海事主管机关同意，不得进入指定大亚湾航道、锚地及其以西水域，也不得进入深圳湾公路大桥桥区及其以东深圳湾水域。范围和货类详查原文。"
+   ],
+   [
+    "第三十八条 · 游艇限制水域",
+    "除为避免危及游艇及人员安全外，游艇不应驶入公布的限制水域。确需在其中航行要遵守特别规定。"
+   ],
+   [
+    "第三十九条 · 深圳东部载客休闲船舶",
+    "在深圳东部海域从事海上载客旅游、观光、娱乐等活动的休闲船舶，航速上限 23 节，不得在划定的航行限制区域活动。紧急避险、搜寻救助等情形另须遵守特别规定。不能将这个速度套用到其他水域或船型。"
+   ],
+   [
+    "第四十条 · 渔船避让区域",
+    "渔船应避免进入航道、港池、掉头区、警戒区、船舶定线制等水域。确需在限制水域航行要遵守特别规定。"
+   ],
+   [
+    "第四十一条 · 内河通航水域边界",
+    "分别按茅洲河、深圳河所列河海分界线和上游界线确认主干流水域。其他内河水域按《内河交通安全管理条例》等另行划定。请核对原文第 9 至 10 页坐标和说明。"
+   ],
+   [
+    "第四十二条 · 西部船舶定线制边界",
+    "包括深圳西部公共航路、妈湾警戒区与蛇口警戒区。各边界以原文第 10 至 11 页所列坐标及连线为准。"
+   ],
+   [
+    "第四十三条 · 大鹏湾推荐航线边界",
+    "位于粤港分界线深圳一侧，范围由所列八点依次连线确定，不能将整个大鹏湾视为推荐航线。"
+   ],
+   [
+    "第四十四条 · 坐标系",
+    "文件坐标采用 2000 国家大地坐标系。"
+   ],
+   [
+    "第四十五条 · 深圳水域范围",
+    "指深圳海事局管辖的海域和内河通航水域。内河范围另见第四十一条。"
+   ],
+   [
+    "第四十六条 · 桥区范围",
+    "跨内河桥梁按桥轴线上游 400 米至下游 200 米划定。深圳湾公路大桥按大桥轴线两侧各 1,000 米范围核对。其他桥梁请查各自规定。"
+   ],
+   [
+    "第四十七条 · 法律责任",
+    "主管机关依法追究涉事船舶、设施、单位和人员的责任。"
+   ],
+   [
+    "第四十八条 · 解释机关",
+    "由中华人民共和国深圳海事局负责解释。"
+   ],
+   [
+    "第四十九条 · 施行与衔接",
+    "自 2025 年 7 月 20 日起施行，有效期 2 年。原桥区规定及 2024 年第 1 号、第 4 号通告同时废止。"
    ]
   ],
   "extra": [
@@ -3590,8 +3977,123 @@ const laws=[
    "sz-safety",
    "colregs",
    "vts-supervision",
-   "maritime-safety-law"
-  ]
+   "maritime-safety-law",
+   "sz-east",
+   "term-speed"
+  ],
+  "backup": [
+   "深圳海事局 · 发布通知与文件下载",
+   "https://www.sz.msa.gov.cn/flfg/2198726.jhtml"
+  ],
+  "chart": [
+   "深圳海事局 · 限速示意图（PDF 约 56 MB，图注提示不宜作航行用途）",
+   "https://www.sz.msa.gov.cn/u/cms/portal_wai/202506/2iwHqXPEx4w13R3u6FJoQ5.pdf"
+  ],
+  "pointPages": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   2,
+   2,
+   2,
+   2,
+   3,
+   3,
+   3,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   4,
+   5,
+   5,
+   5,
+   5,
+   6,
+   7,
+   7,
+   7,
+   7,
+   7,
+   7,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   8,
+   9,
+   9,
+   9,
+   10,
+   11,
+   11,
+   12,
+   12,
+   12,
+   12,
+   12
+  ],
+  "continued": {
+   "5": 2,
+   "9": 3,
+   "19": 5,
+   "23": 6,
+   "24": 7,
+   "30": 8,
+   "37": 9,
+   "40": 10,
+   "41": 11,
+   "43": 12
+  },
+  "speedRows": {
+   "11": [
+    "分区上限只用于划定水域，高速船除外。请先核对所在分区和适用条件。",
+    [
+     [
+      "A 区",
+      8
+     ],
+     [
+      "B 区",
+      10
+     ],
+     [
+      "C 区",
+      12
+     ],
+     [
+      "D 区",
+      15
+     ]
+    ],
+    "狭窄航道遇横流，另须核对足够航速、缓流时段和拖轮协助要求。"
+   ],
+   "24": [
+    "进出蛇口邮轮码头的高速客船应使用专用航道。按浮标之间的航段和进入港池的阶段核对上限。",
+    [
+     [
+      "G1 至 G8",
+      25
+     ],
+     [
+      "G8 至 G10",
+      12
+     ],
+     [
+      "出航道进港池",
+      6
+     ]
+    ],
+    "其他船舶未经海事管理机构同意不得使用该航道，也不应妨碍航道内的高速客船。"
+   ]
+  }
  },
  {
   "id": "sz-safety",
@@ -5023,7 +5525,7 @@ const laws=[
    ],
    [
     "第六、七条 · 管辖与陈述申辩",
-    "由违法行为发生地海事管理机构管辖。海事管理机构应调查应记分的行为，听取当事人的陈述和申辩。"
+    "第六条以违法行为发生地为管辖依据。配套通知还区分与行政处罚同时实施、单独记分等情形，详见海船员〔2015〕737号第二部分。海事管理机构须调查并听取当事人陈述申辩。"
    ],
    [
     "第八条 · 同一行为不重复记分",
@@ -5031,7 +5533,7 @@ const laws=[
    ],
    [
     "第九条 · 满 15 分",
-    "最后实施记分的海事管理机构应扣留适任证书，责令船员参加 5 日法规培训并考试。周期内累计未满 15 分，分值重新起算。"
+    "周期内累计达到 15 分，最后实施记分的海事管理机构应扣留适任证书，责令参加 5 日法规培训并考试。一个周期内累计未达 15 分的，分值重新起算。这一款在原文第 4 页。"
    ],
    [
     "第十条 · 哪些情况要加考",
@@ -5071,8 +5573,62 @@ const laws=[
    "https://www.zj.msa.gov.cn/ZJ/zwgk/gkml/zcwj/flfg/202611/P020261130543968817620.pdf#page=5"
   ],
   "relatedIds": [
+   "crew-points-notice-2015",
    "crew-regulation",
    "crew-license"
+  ],
+  "extra": [
+   "2015 年版配套实施通知 · 海船员〔2015〕737号",
+   "https://xxgk.mot.gov.cn/2020/jigou/haishi/202006/t20200630_3319180.html"
+  ],
+  "continued": {
+   "4": 4
+  }
+ },
+ {
+  "id": "crew-points-notice-2015",
+  "name": "中华人民共和国海事局关于实施《中华人民共和国船员违法记分办法》工作事项的通知",
+  "category": "规范性文件",
+  "agency": "中华人民共和国海事局",
+  "source": "交通运输部政府信息公开 · 中国海事局实施通知",
+  "url": "https://xxgk.mot.gov.cn/2020/jigou/haishi/202006/t20200630_3319180.html",
+  "version": "海船员〔2015〕737号 · 2015年12月30日公开，2027年1月1日废止",
+  "scope": "与海船员〔2015〕600号配套。2027 年 1 月 1 日起两份文件同时废止，查历史事项时请核对文书和办理时间。",
+  "summary": "查原有违法记分如何记载、不同职务如何累计，以及培训考试与发还证书。配套通知的行文按事项分段，与记分办法的条号不同。",
+  "tags": [
+   "海船员〔2015〕737号",
+   "船员违法记分通知书",
+   "记分管辖",
+   "法规培训",
+   "参加培训通知书",
+   "发还证书",
+   "不同职务"
+  ],
+  "points": [
+   [
+    "第一、二部分 · 谁来记分",
+    "与行政处罚一并实施的，由实施处罚的海事管理机构办理记分。只作记分处理的六项行为，按通知所列代码区分由行为发生地或发现地管辖。"
+   ],
+   [
+    "第三、四部分 · 查哪份记录",
+    "与处罚同时办理的，查行政处罚决定书中的记分记录。只实施记分的，查船员违法记分通知书。相关信息还记入船员服务簿和信息系统。"
+   ],
+   [
+    "第五、六部分 · 培训与发还证书",
+    "按满分规定扣证时，执法人员应交给船员参加培训通知书。考试合格后，按通知核对服务簿和系统中的记录，向扣留证书的海事管理机构领取证书。"
+   ],
+   [
+    "第七部分 · 多种职务和适用范围",
+    "一人担任多种职务时，记分按个人累计。依据行政处罚规定扣留或吊销船员证书的情形，不适用本通知所配套的记分办法。"
+   ]
+  ],
+  "relatedIds": [
+   "crew-violation-points-2015",
+   "crew-violation-points-2026"
+  ],
+  "backup": [
+   "中国海事局 · 2026 年版第二十条，查旧文件废止日期",
+   "https://www.zj.msa.gov.cn/ZJ/zwgk/gkml/zcwj/flfg/202611/P020261130543968817620.pdf#page=5"
   ]
  },
  {
@@ -5080,7 +5636,7 @@ const laws=[
   "name": "船员违法记分办法（2026年版）",
   "category": "规范性文件",
   "agency": "中华人民共和国海事局",
-  "source": "浙江海事局 · 办法全文",
+  "source": "中国海事局 · 《船员违法记分办法》及附件（浙江海事局收录）",
   "version": "海船员〔2026〕95号 · 2027年1月1日起施行",
   "url": "https://www.zj.msa.gov.cn/ZJ/zwgk/gkml/zcwj/flfg/202611/P020261130543968817620.pdf",
   "backup": [
@@ -5098,7 +5654,7 @@ const laws=[
    "学法减分",
    "船员适任证书"
   ],
-  "summary": "2027 年起，多本适任证书按个人合并记分。未满 15 分且符合条件的船员，可申请参加减分学习。单次记满 8 分或以上会影响本周期申请。",
+  "summary": "自 2027 年 1 月 1 日起施行。多本适任证书按人累计记分。减分学习有单次和累计分值等限制，已达 15 分需另按规定参加法规学习和考试。",
   "points": [
    [
     "第二条 · 适用范围",
@@ -5182,6 +5738,89 @@ const laws=[
    4,
    5,
    5
+  ],
+  "continued": {
+   "1": 2,
+   "5": 3,
+   "12": 5
+  }
+ },
+ {
+  "id": "marine-fisher-points",
+  "name": "海洋渔业船员违法违规记分办法",
+  "category": "规范性文件",
+  "agency": "农业农村部",
+  "source": "农业农村部 · 《中华人民共和国农业农村部公报》2022 年第 4 期，第 51 至 53 页",
+  "url": "https://www.moa.gov.cn/nybgb/2022/202204/202206/P020220608343607927153.pdf",
+  "version": "农渔发〔2022〕10号 · 2022 年 6 月 1 日起施行",
+  "scope": "在海洋渔业船舶上工作、持有海洋渔业船员证书的职务船员和普通船员。内陆渔业需核对本省规定。各省级渔业渔政主管部门可结合实际制定实施细则。",
+  "summary": "海洋渔业船员一个记分周期满分 12 分。未满 12 分时，能否从零起算还取决于行政处罚是否全部履行完毕。先确认文书的记分机关与依据。",
+  "tags": [
+   "农渔发〔2022〕10号",
+   "渔政",
+   "渔船船员",
+   "海洋渔业船员",
+   "记分周期",
+   "满12分",
+   "渔业船员证书"
+  ],
+  "points": [
+   [
+    "第一至三条 · 适用对象与机关",
+    "在海洋渔业船舶上工作、持有海洋渔业船员证书的职务船员和普通船员适用。无船长证书但实际履行船长职责的船员按船长标准扣分。具体由渔政执法机构实施记分。"
+   ],
+   [
+    "第四、五条 · 周期和分值",
+    "通常按公历年计算。初次领证当年从发证日算到当年 12 月 31 日。满分 12 分，一次可记 12、6、3、2 或 1 分。"
+   ],
+   [
+    "第六至八条 · 处罚与记分",
+    "作出行政处罚决定时同步记分。一次有多项行为的分别计算。同一生产航次内多次同一行为不得重复记分。处罚决定依法变更或撤销的，记分也应相应调整。"
+   ],
+   [
+    "第九条 · 未满 12 分如何跨年",
+    "周期届满时累计未满 12 分，所受行政处罚均已履行完毕，下一周期从零起算。仍有处罚未履行完毕的，相应记分转入下一周期。"
+   ],
+   [
+    "第十、十一条 · 满分后怎么办",
+    "累计达到 12 分，由最后记分的渔政执法机构扣留渔业船员证书。自扣证起 6 个月内向该机构或原发证机构申请培训并参加考试。合格后发还证书，分值重新起算。满分至消除前的时间不计入有效服务资历。反复满分另有资历限制。"
+   ],
+   [
+    "第十二、十三条 · 查询与复核",
+    "记录应录入全国渔业船员违法违规记分系统。对记分有异议，可向作出记分决定的渔政执法机构提出复核，机构应在 10 个工作日内告知结果。"
+   ],
+   [
+    "第十四至十六条 · 培训与换证",
+    "相关机构收到申请后应在 15 个工作日内组织培训、考试。同周期两次及以上达到 12 分或连续两个周期均达到 12 分的，另有专业技能培训与考试要求。申考、晋升和换证还需核对第十五、十六条。"
+   ],
+   [
+    "第十七条 · 逾期风险",
+    "周期内累计达到 12 分，无正当理由逾期 6 个月未申请规定培训和考试，证书将被公告失效。继续从事渔业船舶工作的职务船员，应核对重新申领条件。"
+   ],
+   [
+    "第十八至二十条 · 内陆渔业和地方细则",
+    "内陆渔业船员记分办法可由省级渔业渔政主管部门参照制定。办理前先查本省规定，不能据海洋渔业的 12 分判断内陆事项。本办法自 2022 年 6 月 1 日起施行。"
+   ]
+  ],
+  "pointPages": [
+   51,
+   51,
+   52,
+   52,
+   52,
+   52,
+   52,
+   52,
+   53
+  ],
+  "startPage": 51,
+  "continued": {
+   "1": 52,
+   "7": 53
+  },
+  "relatedIds": [
+   "ask-fisher-year",
+   "ask-crew-year"
   ]
  },
  {
@@ -5300,8 +5939,8 @@ const laws=[
    "https://www.sh.msa.gov.cn/hsfg/content.jspx?cid=CBF1038433A27A51E0533A0820C64B06"
   ],
   "extra": [
-   "中国海事局 2024 年第 6 号通告 · 新版证书和电子证照",
-   "https://www.sh.msa.gov.cn/hsfg/content.jspx?cid=172dec56d6ca4284a15f459d43d2b2af"
+   "中国海事局 2024 年第 6 号通告 · 证照衔接，原综合服务系统已公告下线",
+   "https://www.zj.msa.gov.cn/WZ/tzgg/202405/P020251203829716888301.pdf"
   ],
   "scope": "游艇操作人员的培训、考试和发证。以下页码按深圳海事局提供的 PDF 阅读器页序标注，与文件印刷页码相差一页。",
   "summary": "日常说的“游艇驾照”指游艇操作人员适任证书。查证书能开什么艇、怎么参加考试，以及到期、过期或遗失时分别怎么办。",
@@ -6111,8 +6750,8 @@ const laws=[
    "https://tfs.mofcom.gov.cn/fgsjk/gjjmgyygl/gjysf/art/1972/art_722e352950644f73bf3d6004b996bb44.html"
   ],
   "szRef": [
-   "深圳水域船舶安全航行规定 · 2025年7月20日施行 · 有效期2年",
-   "https://www.sz.msa.gov.cn/flfg/2198726.jhtml"
+   "深圳海事局 · 深圳水域船舶安全航行规定（PDF）",
+   "https://www.sz.msa.gov.cn/u/cms/portal_wai/202506/7CbhtzQkDMYY3gNgUsQRLy.pdf"
   ]
  },
  {
@@ -10163,8 +10802,8 @@ const readerData={
   },
   {
    "id": "ask-crew-points",
-   "question": "船员记满 15 分怎么办？到年底会自动清零吗？",
-   "answer": "记满 15 分，不能只等跨年清零。应按海事管理机构的要求参加 5 日法规培训或学习并考试。适任证书被扣留、未经考试合格，不能继续在船上服务。",
+   "question": "船员记满 15 分怎么办？到哪里报名培训和考试？",
+   "answer": "按海事记分办法，记满 15 分应按要求参加 5 日法规培训或学习并考试。因满分被扣留适任证书、未经考试合格，不能继续在船上服务。",
    "group": "海事执法",
    "tags": [
     "船员记分",
@@ -10183,6 +10822,7 @@ const readerData={
     "crew-violation-points-2026"
    ],
    "relatedIds": [
+    "ask-crew-year",
     "ask-crew-deduction",
     "ask-crew-changes"
    ],
@@ -10193,7 +10833,7 @@ const readerData={
    "steps": [
     [
      "先核对记分周期",
-     "两个版本均以公历年为一个周期。2015 年版规定，周期内累计未达 15 分的分值重新起算。新版明确，周期届满时实时记分未达 15 分才予以清除。"
+     "每个周期从 1 月 1 日到 12 月 31 日。按 2015 年版，周期内累计未达 15 分的分值重新起算。2027 年起，新版明确清除的是周期届满时未达 15 分的实时记分。"
     ],
     [
      "到哪里报名",
@@ -10204,15 +10844,129 @@ const readerData={
      "以下任一种情形都需要加考。一个周期内至少两次达到 15 分，连续两个周期各达到 15 分，或连续两个周期累计达到 40 分。"
     ],
     [
+     "考核没通过，多久可以再申请",
+     "按 2015 年配套通知，重新参加培训和考试的间隔不得少于 2 个月。2027 年起按新版第十三条，理论考试或适任能力考核不合格的，可在 2 个月后重新申请法规学习和考试考核。跨年办理请向实施机关核实。"
+    ],
+    [
      "考试通过以后",
-     "相应考试考核合格后，按规定发还或协助发还适任证书，记分重新起算。新版明确扣留所有适任证书也包括限制电子证书使用。"
+     "相应考试考核合格后，按规定发还或协助发还适任证书，记分重新起算。自 2027 年起，扣留所有适任证书也包括限制电子证书使用。"
     ]
+   ],
+   "backup": [
+    "中国海事局 · 2015 年配套通知第五部分第六项",
+    "https://xxgk.mot.gov.cn/2020/jigou/haishi/202006/t20200630_3319180.html"
+   ]
+  },
+  {
+   "id": "ask-crew-year",
+   "question": "船员记分到年底会清零吗？",
+   "answer": "海事记分按公历年计算。全年未满 15 分，期满重新起算。因满分被扣证，跨年仍须完成学习和考试。渔政记分请看海洋渔业规则。",
+   "group": "海事执法",
+   "tags": [
+    "船员记分",
+    "记分周期",
+    "清零",
+    "跨年",
+    "年底",
+    "违法记分告知书",
+    "满15分",
+    "扣证",
+    "记分日期"
+   ],
+   "source": "中国海事局 · 《船员违法记分办法》第四、七、九、十三、十四、二十条（2027 年起施行）",
+   "url": "https://www.zj.msa.gov.cn/ZJ/zwgk/gkml/zcwj/flfg/202611/P020261130543968817620.pdf",
+   "scope": "船员违法记分。下面是模拟情形，不能据此判断个人证书状态。涉及跨期、记录未办结或另有行政处罚的，请以文书和办理机关的确认为准。",
+   "steps": [
+    [
+     "模拟一 · 14 分，全年未满分",
+     "记分周期为每年 1 月 1 日至 12 月 31 日。当年所有事项已办完，全年累计 14 分，期间未达到过 15 分。按 2015 年版第四、九条，未满 15 分的分值重新起算。2027 年起按新版第四条，周期届满时实时记分未满 15 分的，予以清除。"
+    ],
+    [
+     "模拟二 · 15 分，扣证后还没考过",
+     "同一周期累计达到 15 分，适任证书已被扣留，考试还没通过。即使到了下一年，未经考试合格仍不得在船上继续服务。按要求参加 5 日法规培训或学习及考试，符合条件的还须接受适任能力考核。"
+    ],
+    [
+     "模拟三 · 12 月发生，次年 1 月收文",
+     "12 月发生的行为，次年 1 月才收到文书。先核对文书中记分和处罚决定的日期。按 2027 年起施行的新版第七条，与处罚同时实施的，记分日期与处罚决定日期一致。仅记分时看《船员违法记分告知书》。新旧办法交替期间，请向办理机关核实适用版本和所属周期。"
+    ],
+    [
+     "办事前，先问清这三件事",
+     "核对文书上记载的日期和作出决定的机关。向办理机关确认这笔记分算在哪个周期、是否还有事项未处理，以及是否需要参加学习或考试。本站不能查询个人记录。"
+    ]
+   ],
+   "laws": [
+    "crew-violation-points-2015",
+    "crew-violation-points-2026",
+    "crew-points-notice-2015"
+   ],
+   "relatedIds": [
+    "ask-fisher-year",
+    "ask-crew-points",
+    "ask-crew-deduction",
+    "ask-crew-changes"
+   ],
+   "szRef": [
+    "深圳海事局收录 · 2015 年版第四、九、十三、十四条",
+    "https://www.sz.msa.gov.cn/u/cms/portal_wai/old/InfoWF/130924608136072106.pdf#page=3"
+   ],
+   "extra": [
+    "中国海事局 · 2015 年配套通知第三部分，查当时的记载方式",
+    "https://xxgk.mot.gov.cn/2020/jigou/haishi/202006/t20200630_3319180.html"
+   ]
+  },
+  {
+   "id": "ask-fisher-year",
+   "question": "海洋渔业船员记分到年底会清零吗？",
+   "answer": "在海洋渔业船舶上工作、持海洋渔业船员证书，按渔政的 12 分规则核对。未满 12 分，还要看行政处罚是否全部履行完毕。内陆渔业另查本省规定。",
+   "group": "海事执法",
+   "tags": [
+    "渔船记分",
+    "渔业船员",
+    "渔政执法",
+    "年底清零",
+    "海洋渔业船员",
+    "跨年",
+    "满12分",
+    "尚未履行",
+    "扣证",
+    "复核"
+   ],
+   "source": "农业农村部 · 《海洋渔业船员违法违规记分办法》第二、四、九、十、十三、十七至十九条，公报第 51 至 53 页",
+   "url": "https://www.moa.gov.cn/nybgb/2022/202204/202206/P020220608343607927153.pdf#page=51",
+   "scope": "适用于海洋渔业船员。2022 年 6 月 1 日起施行。以下为模拟情形，按本地实施细则和渔政执法机构的记分文书核实。不能直接套用于内陆渔业。",
+   "steps": [
+    [
+     "模拟一 · 9 分，处罚均已履行完毕",
+     "同一公历年累计记 9 分。到 12 月 31 日，行政处罚都已履行完毕，下一周期从零起算。首次领证当年从证书签发日算到当年年底。"
+    ],
+    [
+     "模拟二 · 9 分，仍有处罚未履行完毕",
+     "本周期两笔记分分别为 6 分和 3 分。6 分对应的行政处罚已履行完毕，3 分对应的处罚到年底还没履行完毕。转入下一周期的是这笔 3 分。请核对各笔记录。"
+    ],
+    [
+     "模拟三 · 12 分，证书已被扣留",
+     "自扣证之日起 6 个月内，向最后记分的渔政执法机构或原证书签发机构申请培训，并参加考试。考试合格、证书发还后重新起算。无正当理由逾期未申请有证书被公告失效的风险。"
+    ],
+    [
+     "记分有异议，找谁复核？",
+     "可向作出记分决定的渔政执法机构提出复核，该机构应在 10 个工作日内告知复核结果。先核对记分文书、处罚履行情况和证书。内陆渔业船员请向本省渔业渔政主管部门核实适用规定。"
+    ]
+   ],
+   "laws": [
+    "marine-fisher-points"
+   ],
+   "relatedIds": [
+    "ask-crew-year"
+   ],
+   "extra": [
+    "农业农村部公报 · 第 52 页，记分结转、培训与复核",
+    "https://www.moa.gov.cn/nybgb/2022/202204/202206/P020220608343607927153.pdf#page=52"
    ]
   },
   {
    "id": "ask-crew-deduction",
    "question": "船员一次被记 8 分，还能申请学法减分吗？",
-   "answer": "2027 年 1 月 1 日起实施的办法规定，同一周期有一次记 8 分或以上的记录，就不能在该周期申请参加减分学习。要看单次记录和累计分值两项。",
+   "answer": "按 2027 年 1 月 1 日起施行的办法，同一周期有一次记 8 分或以上的记录，就不能在该周期申请减分学习。累计已满 15 分的船员应按满分程序参加法规学习和考试。",
    "group": "海事执法",
    "tags": [
     "减分学习",
@@ -10229,6 +10983,7 @@ const readerData={
     "crew-violation-points-2026"
    ],
    "relatedIds": [
+    "ask-crew-year",
     "ask-crew-points",
     "ask-crew-changes"
    ],
@@ -10247,7 +11002,7 @@ const readerData={
     ],
     [
      "怎样申请",
-     "按中国海事局公布的线上渠道申请参加减分学习。参加海事管理机构组织的网上学习并通过考试后，可申请扣减已记分值。一个周期累计最多扣减 8 分。"
+     "向中国海事局公布的线上渠道申请参加减分学习。完成海事管理机构组织的网上学习并通过考试后，可申请扣减已记分值。一个周期累计最多扣减 8 分。请核实当地受理安排，本站答题不能减分。"
     ]
    ]
   },
@@ -10514,7 +11269,7 @@ const readerData={
   {
    "id": "ask-yacht-electronic",
    "question": "游艇驾驶证有电子版吗？旧版证书还有效吗？",
-   "answer": "新版游艇操作人员适任证书可在海事通 App、海事“一网通办”或中国海事局综合服务系统查询电子证照。2024 年 6 月 1 日前签发的证书，在有效期内仍有效。",
+   "answer": "可通过海事通 App 或海事“一网通办”查询新版游艇操作人员适任证书的电子证照。2024 年 6 月 1 日前签发的旧版证书，在有效期内仍然有效。",
    "group": "游艇出行与办证",
    "tags": [
     "游艇驾照",
@@ -10532,24 +11287,29 @@ const readerData={
    ],
    "steps": [
     [
-     "看电子证件",
-     "第四条认可海事管理机构签发的有效证书或等效电子证件。新版证书启用日期和查询平台见中国海事局 2024 年第 6 号通告。"
+     "为什么旧通告里还有第三个入口",
+     "2024 年第 6 号通告曾列出三个查询平台。海事“一网通办”后来公告，原综合服务系统于 2026 年 1 月 16 日下线。查新版电子证照请使用上述两个渠道。"
     ],
     [
      "看期限与范围",
-     "核对证书的截止日期和可驾驶的范围。若证书已经过期，先按规定办理再有效。"
+     "发证办法第四条认可有效证书或等效电子证件。请核对截止日期和准许驾驶的范围。已过期的证书，先核实再有效或重新考试的要求。"
     ]
    ],
    "sz": "深圳海事收录",
-   "scope": "深圳海事局收录发证办法。电子证照查询平台及旧证过渡安排依据中国海事局通告。",
+   "scope": "深圳海事局收录发证办法。旧证过渡及查询方式见中国海事局 2024 年第 6 号通告与海事“一网通办”后续公告。",
    "relatedIds": [
+    "ask-service-move",
     "ask-sz-app",
     "ask-yacht-lost",
     "ask-yacht-expired"
    ],
    "extra": [
-    "中国海事局第 6 号通告 · 新旧证书衔接与查询渠道",
-    "https://www.sh.msa.gov.cn/hsfg/content.jspx?cid=172dec56d6ca4284a15f459d43d2b2af"
+    "中国海事局 2024 年第 6 号通告 · 新旧证书过渡与电子证照",
+    "https://www.zj.msa.gov.cn/WZ/tzgg/202405/P020251203829716888301.pdf"
+   ],
+   "backup": [
+    "海事“一网通办” · 关于综合服务系统下线的公告",
+    "https://zwfw.msa.gov.cn/zwfw/c100048/202512/05bf52c1c36347f292e9447756847775.shtml"
    ]
   },
   {
@@ -10726,7 +11486,7 @@ const readerData={
   {
    "id": "ask-crew-changes",
    "question": "2027 年起船员记分办法改了什么？两版第十五条说的是同一件事吗？",
-   "answer": "两版第十五条内容不同。2015 年版讲培训和考试免费。2027 年 1 月 1 日起施行的 2026 年版，第十五条讲减分学习，免费规定移到第十八条。",
+   "answer": "2027 年 1 月 1 日起，新版明确多本适任证书按个人累计记分。两版第十五条内容也不同。2015 年版讲培训和考试免费，2026 年版讲减分学习，免费规定移到第十八条。",
    "group": "海事执法",
    "tags": [
     "船员记分",
@@ -10744,8 +11504,8 @@ const readerData={
    ],
    "steps": [
     [
-     "按人还是按证计算",
-     "两版均以公历年为周期，满分 15 分。新版第五条明确，即便有多本适任证书，或担任不同职务，也按个人累计记分。"
+     "两本证书能分开算分吗",
+     "两版均按公历年计算，满分 15 分。2015 年配套通知第七部分已经规定，担任不同职务按个人累计。2027 年起，新版第五条明确持有多本适任证书也按个人累计。"
     ],
     [
      "满 15 分后去哪里报名",
@@ -10753,7 +11513,7 @@ const readerData={
     ],
     [
      "电子证书会受影响吗",
-     "新版第九条规定，周期内累计达到 15 分要扣留所有船员适任证书。第十九条明确电子证书将限制使用。"
+     "自 2027 年起，周期内累计达到 15 分应扣留全部船员适任证书。新版第十九条明确包括限制电子证书使用。发还或协助发还适任证书时，也包括解除这一限制。"
     ],
     [
      "学习减分有什么条件",
@@ -10762,8 +11522,10 @@ const readerData={
    ],
    "scope": "2027 年 1 月 1 日起旧办法及其配套实施通知同时废止。跨期事项请持相关文书向办理记分的海事管理机构确认。",
    "relatedIds": [
+    "ask-crew-year",
     "ask-crew-points",
-    "ask-crew-deduction"
+    "ask-crew-deduction",
+    "crew-points-notice-2015"
    ],
    "backup": [
     "中国海事局 · 海船员〔2026〕95号通知",
@@ -10854,6 +11616,52 @@ const readerData={
     "ask-shekou-sailing",
     "ask-airport-sailing",
     "ask-passenger-feedback"
+   ]
+  },
+  {
+   "id": "ask-service-move",
+   "question": "海事综合服务系统打不开，业务到哪里办？",
+   "answer": "原综合服务系统已公告于 2026 年 1 月 16 日下线。船员申报、船舶检验、进出港报告和船舶登记从海事“一网通办”进入。航运公司安全管理业务另走海事通电脑端。",
+   "group": "船舶办事",
+   "tags": [
+    "海事综合服务系统",
+    "一网通办",
+    "船员电子申报",
+    "船舶登记系统",
+    "船舶进出港报告",
+    "海事通",
+    "航运公司安全管理",
+    "系统下线"
+   ],
+   "source": "中华人民共和国海事局 · 海事“一网通办”《关于综合服务系统下线的公告》",
+   "url": "https://zwfw.msa.gov.cn/zwfw/c100048/202512/05bf52c1c36347f292e9447756847775.shtml",
+   "scope": "原综合服务系统入口调整。入口变更不改变具体业务的受理条件。账号信息只在官方平台填写。",
+   "steps": [
+    [
+     "船员和船舶业务",
+     "海事“一网通办”承接船员电子申报系统、船舶检验管理信息系统、船舶进出港报告系统及船舶登记系统的入口。"
+    ],
+    [
+     "航运公司安全管理",
+     "使用法人或船舶用户登录海事通电脑端。依次进入“事项办理”“安全业务”“航运企业数字化服务”。"
+    ],
+    [
+     "仍然找不到入口",
+     "可拨打公告列出的系统服务热线 400-010-0220。办理进度、记分归属和证书效力请向办理事项的海事管理机构核实。"
+    ]
+   ],
+   "extra": [
+    "海事一网通办 · 船员及船舶业务",
+    "https://zwfw.msa.gov.cn/"
+   ],
+   "backup": [
+    "海事通电脑端 · 航运公司安全管理业务",
+    "https://hst-web.msa.gov.cn/"
+   ],
+   "relatedIds": [
+    "ask-yacht-electronic",
+    "ask-vessel-service",
+    "ask-sz-app"
    ]
   }
  ],
@@ -11232,6 +12040,10 @@ const readerData={
    "szRef": [
     "深圳东部海上休闲船舶的安全航速要求",
     "https://www.sz.msa.gov.cn/u/cms/portal_wai/202310/1697103750400.pdf#page=7"
+   ],
+   "relatedIds": [
+    "sz-navigation",
+    "colregs"
    ]
   },
   {
@@ -11653,19 +12465,19 @@ const readerData={
    ]
   }
  ],
- "updated": "2026 年 12 月 30 日",
+ "updated": "2026 年 12 月 31 日",
  "highlights": [
   [
-   "ask-sz-yacht-renew",
-   "深圳游艇换证"
+   "sz-navigation",
+   "深圳航行规定与限速图"
   ],
   [
-   "ask-crew-changes",
-   "船员记分新旧对照"
+   "ask-crew-year",
+   "船员跨年怎么算分"
   ],
   [
-   "ask-sz-inspect",
-   "盐田港船舶安检"
+   "ask-service-move",
+   "海事办事入口"
   ]
  ]
 };
@@ -11741,7 +12553,7 @@ function publicIntro(){
 }
 function referenceBox(c){
  const judicial=c.kind==='ruling'
- return `<div class="box source">${c.sz?`<h3>查阅提示</h3>`:`<h3>资料来源</h3><p>${html(c.source)}</p>${ext(c.url,judicial?'查阅法院发布原文':'查阅参考资料','primary')}`}${sourceExtras(c)}<small>${judicial?'同一网页可能包含多案。请按案名查找，适用法律以裁判当时的规定为准。':c.kind==='term'?'这里用日常语言解释术语。涉及法律定义或技术指标，请核对所引文件。':c.id==='ask-passenger-feedback'?'咨询投诉由主管部门受理，本站不收集订单和联系方式。':c.group==='船员权益'?'涉及具体纠纷，请向服务窗口核实办理地点和所需材料。':c.group==='船舶办事'?'请选择对应事项及受理机关，提交材料以办事指南为准。':c.group==='海事执法'?'请按违法事项、发生时间和适用条件查阅原文。':'实际乘船请留意当地公告，并听从现场工作人员指挥。'}</small></div>`
+ return `<div class="box source">${c.sz?`<h3>查阅提示</h3>`:`<h3>资料来源</h3><p>${html(c.source)}</p>${ext(c.url,judicial?'查阅法院发布原文':'查阅参考资料','primary')}`}${sourceExtras(c)}<small>${judicial?'同一网页可能包含多案。请按案名查找，适用法律以裁判当时的规定为准。':c.kind==='term'?'这里用日常语言解释术语。涉及法律定义或技术指标，请核对所引文件。':c.id===fisherId?'请向记分的渔政执法机构核实。内陆渔业须另查本省规定。':c.id===cycleId?'跨期事项请向办理记分的海事管理机构核实，本文不查询个人记录。':c.id==='ask-passenger-feedback'?'咨询投诉由主管部门受理，本站不收集订单和联系方式。':c.group==='船员权益'?'涉及具体纠纷，请向服务窗口核实办理地点和所需材料。':c.group==='船舶办事'?'请选择对应事项及受理机关，提交材料以办事指南为准。':c.group==='海事执法'?'请按违法事项、发生时间和适用条件查阅原文。':'实际乘船请留意当地公告，并听从现场工作人员指挥。'}</small></div>`
 }
 function matching(c){
  const words=[...new Set([c.abbr,c.short,...c.tags].filter(t=>t&&t.length>1))];
@@ -11784,10 +12596,169 @@ const pointsEditions=[
  ['crew-violation-points-2015','2015 年版','2016 至 2026 年'],
  ['crew-violation-points-2026','2026 年版','2027 年 1 月 1 日起']
 ]
-function newPointsInEffect(){return Date.now()>=Date.UTC(2026,11,31,16)}
+
+const changeAt=Date.UTC(2026,11,31,16)
+function newPointsInEffect(){return Date.now()>=changeAt}
+const penaltyDate=()=>newPointsInEffect()?'原定的五年有效期已届满。':'原定有效期至 2026 年 12 月 31 日。'
+// Year-end cases use the reader's documents, never the clock, to explain individual records.
+const cycleId='ask-crew-year',noticeId='crew-points-notice-2015'
+const cycleExamples=[
+ ['14','全年累计，未满 15 分','周期结束，按规定重新起算',[[0,9],[1,4]]],
+ ['15','扣证后还没通过考试','跨年仍不能继续在船上服务',[[0,14],[1,14],[1,9]]],
+ ['跨年','12 月发生，1 月才收文','先确认这笔记分属于哪一年',[[1,7],[1,20]]]
+]
+const fisherId='ask-fisher-year',fishLaw='marine-fisher-points'
+const fishExamples=[
+ ['9','处罚均已履行完毕','下一记分周期从零起算',[[2,9],[2,4]]],
+ ['9','有一笔处罚还没履行完','相应记分转入下一周期',[[2,9],[2,6]]],
+ ['12','满分，渔业船员证书被扣','自扣证起 6 个月内申请培训',[[2,10],[2,14],[2,17]]]
+]
+function cycleSwitch(c){
+ return `<nav class="cycleSwitch" aria-label="按记分文书选择适用规则">
+ <strong>先看文书，谁给你记的分？</strong><div>${[
+   [cycleId,'海事管理机构','海事记分','15'],[fisherId,'渔政执法机构','海洋渔业','12']
+ ].map(([key,org,regime,mark])=>{
+   const active=c.id===key
+   return `<a href="#/answer/${key}"${active?' aria-current="page"':''}><b>${org}${icon(active?'check':'next',16)}</b><span>${regime} · 满 ${mark} 分</span></a>`
+ }).join('')}</div></nav>`
+}
+function cycleLinks(pairs){
+ return pairs.map(([i,n])=>{
+    const [id,year]=i===2?[fishLaw,'渔业办法']:pointsEditions[i]
+    return `<a href="#/law/${id}?article=${n}">${year} · 第 ${n} 条${icon('next',14)}</a>`
+ }).join('')
+}
+function cycleAnswer(c){
+ const opened=mobileReady&&currentVisit?.expandedCases||[]
+ const fish=c.id===fisherId
+ const examples=(fish?fishExamples:cycleExamples).map(([mark,title,outcome,articles],i)=>{
+  const note=c.steps[i][1]
+  return `<details class="cycleCase" data-example="${i}" ${opened.includes(i)?'open':''}>
+   <summary><span class="cycleMark">${mark}${fish||i<2?'<small>分</small>':''}</span><span class="cycleFact"><b>${title}</b><span>${outcome}</span></span>${icon('down',18)}</summary>
+   <div class="cycleProof"><p>${html(note)}</p><div class="cycleLinks">${cycleLinks(articles)}
+   ${!fish&&i===1?'<a href="#/answer/ask-crew-points">去哪里报名、考试？'+icon('next',14)+'</a>':''}
+   ${!fish&&i===2?`<a href="#/law/${noticeId}">2015 年配套通知 · 第三部分${icon('next',14)}</a>`:''}</div></div>
+  </details>`
+ }).join('')
+ return `${cycleSwitch(c)}<p class="definition cycleIntro">${html(c.summary)}</p>
+ <section class="cyclePanel" aria-labelledby="caseLabel"><div class="caseBand"><h2 id="caseLabel">三种模拟情形</h2><span>展开查依据</span></div>${examples}</section>
+ <div class="cycleNext"><h2>${html(c.steps[3][0])}</h2><p>${html(c.steps[3][1])}</p></div>
+ ${fish?`<div class="cycleLinks">${cycleLinks([[2,13],[2,18]])}</div>`:pointsNav(c)}${ext(c.extra[1],html(c.extra[0]),"under")}`
+}
+function businessDesk(c){
+ const portal=lookup('ask-service-move')
+ if(c.id==='ask-yacht-electronic')return `<div class="deskLinks">${ext(portal.extra[1],'去海事一网通办 ↗','onlineDesk')}<a href="${path(portal)}">原系统下线后去哪里办？${icon('next',16)}</a></div>`
+ if(c.id!==portal.id)return ''
+ return `<nav class="deskLinks" aria-label="选择海事业务入口">${ext(c.extra[1],'海事一网通办 ↗','onlineDesk')}${ext(c.backup[1],'海事通电脑端 ↗')}</nav>`
+}
+function extraStep(c,n){
+ if(c.id==='ask-service-move'&&n===2)return '<div class="deskLinks"><a href="tel:4000100220">系统服务咨询　400-010-0220</a></div>'
+ if(c.id==='ask-crew-points'&&n===2)return `<div class="cycleLinks">${cycleLinks([[0,11],[1,12]])}</div>`
+ if(c.id==='ask-crew-points'&&n===4)return `<div class="cycleLinks"><a href="#/law/${noticeId}">2015 年配套通知 · 第五部分${icon('next',14)}</a>${cycleLinks([[1,13]])}</div>`
+ if(c.id==='ask-crew-changes'&&n===1)return `<div class="cycleLinks"><a href="#/law/${noticeId}">2015 年配套通知 · 第七部分${icon('next',14)}</a></div>`
+ if(c.id==='ask-crew-deduction'&&n===2)return `<div class="cycleLinks">${cycleLinks([[1,15],[1,16]])}</div>`
+ return ''
+}
+function crossYearLink(c){
+ if(c.id===fishLaw)return `<a class="openCases" href="#/answer/${fisherId}">${icon('calendar',20)}<span>同样记 9 分，为什么有人要转到下一年？</span>${icon('next',17)}</a>`
+ if(!pointsEditions.some(([id])=>id===c.id)&&!['ask-crew-changes','ask-crew-deduction','ask-crew-points',noticeId].includes(c.id))return ''
+ return `<a class="openCases" href="#/answer/${cycleId}">${icon('calendar',20)}<span>跨年怎么算？先分海事和渔政</span>${icon('next',17)}</a>`
+}
+// Keep the chosen document and any draft notes in place across midnight or a suspended tab.
+function watchPolicyDate(){
+ let seen=newPointsInEffect(),timer
+ const update=()=>{
+   clearTimeout(timer)
+   const active=newPointsInEffect()
+   if(!active)timer=setTimeout(update,Math.min(86400000,Math.max(1,changeAt-Date.now())))
+   if(active===seen)return
+   seen=active
+   const focused=document.activeElement
+   const track=focused?.closest('#suggest a,#list a,#matches a')
+   const href=track?.getAttribute('href')
+   const region=track?.closest('#suggest,#list,#matches')?.id
+   for(const node of $$('[data-law-state]')){
+     const status=lawState(lookup(node.dataset.lawState))
+     if(status){
+       node.textContent=status
+       node.classList.toggle('past',status!=='已施行')
+     }
+   }
+   for(const node of $$('[data-old-term]'))node.textContent=penaltyDate()
+   for(const nav of $$('.editionNav')){
+     const tag=nav.querySelector('b')
+     const dest=nav.querySelectorAll('div a span')[active?1:0]
+     if(tag&&dest)dest.append(tag)
+   }
+   if($('#list [data-law-state]')&&$('.listpage input[type=search]')?.value)refreshEditions?.()
+   const hints=$('#suggest')
+   if(hints&&!hints.hidden) $('.homeSearch input')?.oninput?.()
+   if(dialog.open&&$('#matches'))$('#dialog input')?.oninput?.()
+   if(region&&href&&!track.isConnected)$$('#'+region+' a').find(a=>a.getAttribute('href')===href)?.focus({preventScroll:true})
+ }
+ update()
+ window.addEventListener('pageshow',update)
+ window.addEventListener('focus',update)
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()})
+ document.addEventListener('toggle',e=>{
+    if(!currentVisit||!e.target.matches?.('.cycleCase')||!e.target.isConnected)return
+    currentVisit.expandedCases=$$('.cycleCase[open]').map(el=>Number(el.dataset.example))
+ },true)
+ const unfolded=new Set()
+ window.addEventListener('beforeprint',()=>{for(const el of $$('.cycleCase:not([open])')){unfolded.add(el);el.open=true}})
+ window.addEventListener('afterprint',()=>{for(const el of unfolded)el.open=false;unfolded.clear()})
+}
+// Limit lookups are scoped to the jurisdiction. Never derive a vessel's position from a place name.
+const localRule='sz-navigation'
+function navigationTopic(t){
+ if(!t||/第\d+条|事故|案例|碰撞|判决|法院|欠薪|船票|停航|乘客|船班|船期|几点开|开不开|时刻表|退票|什么时候开|海事处罚|记分|扣分/.test(t))return
+ const speeding=/限速|航速限制|速度限制|限多少|能开多快|最多几节|(?:多少|几|[0-9]+)节(?!假|气)|船速上限|最高航速|最快能开|限制航速/.test(t)
+ const vessel=/水域|船|海上|航道|游艇|港池|海事|航速|海域|浮标|限速示意图/.test(t)
+ if(speeding&&vessel&&/香港|澳门|珠海|广西|海南|广州|福建|上海|山东|江苏|浙江|大连|湛江|国外/.test(t)&&!/深圳水域船舶安全航行规定/.test(t))return -1
+ if(!/深圳|深海通航|蛇口|铜鼓航道|大鹏湾|大铲北|赤湾航道|茅洲河|深中通道|深港|蛇口邮轮/.test(t))return
+ if(/高速公路|公里每小时|汽车|机动车|地铁|高速路|公交|隧道测速/.test(t))return
+ if(/富余水深|富裕水深|船底余量/.test(t))return 6
+ if(/富裕高度|富余高度|架空管线/.test(t))return 7
+ if(/能见度|米能过桥|大雾|风力|台风|雾天/.test(t)&&/桥区|过桥|通航孔|桥孔/.test(t))return 31
+ if(/桥区/.test(t)&&/范围|几米|多大|多少米|边界/.test(t))return 46
+ if(/桥区/.test(t)&&/锚泊|抛锚|钓鱼|捕捞|追越|掉头/.test(t))return 28
+ if(/桥区|过桥/.test(t)&&/港珠澳|深中通道/.test(t))return 33
+ if(/禁锚|锚泊限制/.test(t))return 36
+ if(/大鹏湾/.test(t)&&/推荐航线/.test(t))return /边界|范围|坐标/.test(t)?43:25
+ if(/深圳西部/.test(t)&&/公共航路|定线制/.test(t))return /边界|范围|坐标/.test(t)?42:21
+ if(/内河通航水域|茅洲河/.test(t)&&/范围|水域|边界|坐标/.test(t))return 41
+ if(/蛇口/.test(t)&&/(?:高速客船.*(?:专用|航道|开多快|限速|浮标|港池|节|航速|规定))|高速客船专用航道|g(?:[1-9]|10)号?浮标/.test(t))return 24
+ if(speeding&&/蛇口/.test(t)&&/高速客船/.test(t))return 24
+ if(!speeding||!vessel&&!/东部|深海通航|蛇口|铜鼓|赤湾/.test(t))return
+ if(/游艇/.test(t))return 38
+ if(/休闲船|观光船/.test(t)&&/东部|大鹏/.test(t))return 39
+ if(/渔船/.test(t))return 40
+ if(/高速船|高速客船|休闲船|观光船/.test(t))return 0
+ return 11
+}
+function waterIndex(c,active=0){
+ if(c.id!==localRule)return ''
+ const full=[[11,'分区限速与附图'],[24,'蛇口高速客船'],[39,'东部载客休闲船'],[38,'游艇限制水域'],[6,'富余水深'],[25,'大鹏湾推荐航线'],[31,'桥区禁止通行'],[41,'深圳内河范围']]
+ if(active&&![11,24,38,39,40].includes(active))return ''
+ const rows=active?full.slice(0,4):full
+ const msg=active?'请核对船型和水域。限速上限不等于当时的安全航速。':'按船型或水域查条文'
+ return `<nav class="waterIndex${active?' inlineTopics':''}" aria-label="深圳水域航行规定条文索引">
+ <strong>${msg}</strong><div>${rows.map(([n,label])=>`<a href="#/law/sz-navigation?article=${n}"${active===n?' aria-current="page"':''}><small>第${n}条</small>${label}</a>`).join('')}</div>
+ ${ext(c.chart[1],'深圳海事局限速示意图 · PDF 约 56 MB ↗','chartLink')}
+ <span>官方图注提示不宜作航行用途。${active?'<a href="#/warnings">查最新航行通告与警告</a>':'点开后可能直接下载，请留意流量。'}</span>
+ </nav>`
+}
+function provisionBody(c,s,n){
+ const speed=c.speedRows?.[n]
+ if(!speed)return `<p>${html(s)}</p>`
+ const [scope,pairs,notes]=speed
+ return `<p>${html(scope)}</p><dl aria-label="分段或分区航速上限" class="speedList ${n===24?'routeLegs':''}">${pairs.map(([name,num])=>`<div><dt>${html(name)}</dt><dd>${num}<span> 节</span></dd></div>`).join('')}</dl><p>${html(notes)}</p>`
+}
+
 function lawState(c){
  switch(c.id){
   case 'marine-environment-law':return '已废止'
+  case noticeId:
   case 'crew-violation-points-2015':return newPointsInEffect()?'已废止':'施行至 2026 年底'
   case 'crew-violation-points-2026':return newPointsInEffect()?'已施行':'尚未施行'
   case 'maritime-penalty-procedure':return newPointsInEffect()?'原期限已届满':'即将届满'
@@ -11798,18 +12769,18 @@ function applicability(c,compact=false){
  const state=lawState(c)
  if(!state||c.id==='marine-environment-law')return ''
  if(c.id==='maritime-penalty-procedure'){
-   const timing=newPointsInEffect()?'原定的五年有效期已届满。':'原定有效期至 2026 年 12 月 31 日。'
-   return `<aside class="legalAlert"><b>有效期提示</b>${timing}适用 2027 年及以后的事项前，请先向主管机关核实是否续期或已有新文件。${compact?'':'<a href="#/law/maritime-penalty-procedure?article=92">查看第九十二条</a>'}</aside>`
+
+   return `<aside class="legalAlert"><b>有效期提示</b><span data-old-term>${penaltyDate()}</span>适用 2027 年及以后的事项前，请先向主管机关核实是否续期或已有新文件。${compact?'':'<a href="#/law/maritime-penalty-procedure?article=92">查看第九十二条</a>'}</aside>`
  }
  if(compact){
-  const earlier=c.id===pointsEditions[0][0]
+  const earlier=c.id===noticeId||c.id===pointsEditions[0][0]
   const dates=earlier?'2016 至 2026 年适用':'2027 年 1 月 1 日起施行'
   return `<div class="editionDate">${dates} · <a href="#/answer/ask-crew-changes">对照新旧条文</a></div>`
  }
  return ''
 }
 function pointsNav(c){
- if(!pointsEditions.some(([id])=>id===c.id)&&!['ask-crew-points','ask-crew-deduction','ask-crew-changes'].includes(c.id))return ''
+ if(!pointsEditions.some(([id])=>id===c.id)&&![noticeId,cycleId,'ask-crew-points','ask-crew-deduction','ask-crew-changes'].includes(c.id))return ''
  const idx=newPointsInEffect()?1:0
  const compare=c.id==='ask-crew-changes'
  const links=pointsEditions.map(([id,label,dates],i)=>`<a href="${path(lookup(id))}"${c.id===id?' aria-current="page"':''}><span>${label}${idx===i?'<b>当前施行</b>':''}</span>${dates}</a>`)
@@ -11832,7 +12803,8 @@ function yachtNav(c){
 }
 
 function answerContent(c){
- return `${contactPanel(c)}<p class="definition">${html(c.summary)}</p>${readerBridge(c)}${ticketNav(c)}${pointsNav(c)}${editionLinks(c,0)}${(c.steps||[]).map(([h,t],i)=>`<h2>${html(h)}</h2><p>${html(t)}</p>${editionLinks(c,i+1)}`).join('')}${c.extra?ext(c.extra[1],html(c.extra[0]),'under'):''}${yachtNav(c)}`
+ if(c.id===cycleId||c.id===fisherId)return cycleAnswer(c)
+ return `${contactPanel(c)}<p class="definition">${html(c.summary)}</p>${businessDesk(c)}${readerBridge(c)}${crossYearLink(c)}${ticketNav(c)}${editionLinks(c,0)}${(c.steps||[]).map(([h,t],i)=>`<h2>${html(h)}</h2><p>${html(t)}</p>${editionLinks(c,i+1)}${extraStep(c,i+1)}`).join('')}${c.extra&&c.id!=='ask-service-move'?ext(c.extra[1],html(c.extra[0]),'under'):''}${pointsNav(c)}${yachtNav(c)}`
 }
 function publicDetail(c){
  const judicial=c.kind==='ruling',question=c.kind==='answer',parent=judicial?'courts':question?'guide':'glossary'
@@ -11877,11 +12849,11 @@ function readableSource(c){
  if(!['crew-license','ask-crew-age','ask-vessel-service','sz-navigation'].includes(c.id))return ''
  const guide=c.id==='sz-navigation'
  const [title,url]=guide?c.extra:c.backup
- return `<div class="directSource">${ext(url,html(title),'under')}<small>${guide?'解读不含完整条文和附图。原文打不开时，可在深圳海事局官网按文号“深海通航〔2025〕27号”查找。':'深圳海事局页面若未显示正文，可直接查阅此同版资料。'}</small></div>`
+ return `<div class="directSource">${ext(url,html(title),'under')}<small>${guide?'解读供参考。原文可能直接下载，请按标注页码查阅。':'深圳海事局页面若未显示正文，可直接查阅此同版资料。'}</small></div>`
 }
 function scopeText(c){
  if(!c.sz)return c.scope?`<div class="scopeText"><b>适用范围</b>${html(c.scope)}</div>`:''
- return `<div class="scopeText">${c.scope&&!c.date?`<div><b>适用范围</b>${html(c.scope)}</div>`:''}<div><b>资料来源</b>${html(c.source)} ${ext(c.url,szAction(c),'under')}</div>${readableSource(c)}</div>`
+ return `<div class="scopeText">${c.scope&&!c.date?`<div><b>适用范围</b>${html(c.scope)}</div>`:''}<div><b>资料来源</b>${html(c.source)} ${ext(c.url,szAction(c),'under')}</div>${c.id===localRule?ext(c.backup[1],'查发布通知与下载页','under'):''}${readableSource(c)}</div>`
 }
 function szAction(c){
  const pdf=/\.pdf(?:#|$)/i.test(c.url)?' · PDF':''
@@ -12094,7 +13066,7 @@ function tripCardInfo(t){
 }
 function readerIntent(q){
  const t=clean(q)
- if(!t||urgentQuery(t)||/海事法院|案号|投诉船员/.test(t))return
+ if(!t||urgentQuery(t)||navigationTopic(t)!==undefined||/海事法院|案号|投诉船员/.test(t))return
  // Generic transport phrases need a maritime context before they can imply any voyage.
  if(/高铁|动车|火车|地铁|飞机票|公交|机票|巴士|长途汽车/.test(t)&&/小孩|儿童|免费|免票|退票|停航|船票/.test(t)&&!/客船|船班|轮渡|船票|乘船|坐船|码头|客轮|渡轮/.test(t))return {ids:[]}
  if(/^(?:深圳)?(?:宝安)?(?:国际)?机场(?:的)?(?:儿童|小孩|婴儿)(?:票|免票|要买票)|^火车票/.test(t)&&!/船|码头|港口/.test(t))return {ids:[]}
@@ -12233,7 +13205,7 @@ const stepsByReader=[
   ['ask-sz-weather','深圳东部起雾、刮风，还能出海吗？']]],
  ['船员办事',[
   ['ask-sz-crew-pay','船公司欠薪，在深圳找谁帮忙？'],
-  ['ask-crew-changes','船员记分办法改了哪些条款？'],
+  ['ask-crew-changes','2027 年起，记分办法改了什么？'],
   ['ask-vessel-service','开航前的几项手续能一起办吗？']]],
  ['事故查证',[
   ['#/cases?sz=1','查看深圳海事局发布的调查报告'],
@@ -12342,9 +13314,10 @@ function applyFilters(data){
  go(dest)
 }
 function contents(){
- const nodes=$$('article.text h1, article.text h2, .provisions>section, .timeline>section, article.text .scopeText, article.text .notes, .rail .source, .rail .related')
+ const nodes=$$('article.text h1, article.text h2, .cycleCase, .provisions>section, .timeline>section, article.text .scopeText, article.text .notes, .rail .source, .rail .related')
  const label=node=>{
   if(node.matches('h1'))return '回到篇首'
+  if(node.matches('.cycleCase'))return node.querySelector('.cycleMark').textContent+' · '+node.querySelector('b').textContent
   if(node.matches('.scopeText'))return node.querySelector('.under')?'资料来源与适用范围':'适用范围'
   if(node.matches('.source'))return node.querySelector('h3').textContent
   if(node.matches('.related'))return node.querySelector('h3').textContent
@@ -12359,7 +13332,7 @@ function contents(){
  for(const b of $$('#dialog [data-jump]'))b.onclick=()=>{
    const target=nodes[Number(b.dataset.jump)]
    dialog.close()
-   if(target.matches('.notes'))target.open=true
+   if(target.matches('.notes,.cycleCase'))target.open=true
    if(target.matches('h1'))window.scrollTo(0,0)
    else target.scrollIntoView({block:'start'})
    target.setAttribute('tabindex','-1');target.focus({preventScroll:true})
@@ -12439,7 +13412,7 @@ function path(c){return `#/${c.kind||(c.name?'law':c.sim?'exercise':'case')}/${c
 function badge(c){
  const status=lawState(c)
  const tone=status?(status==='已施行'?'':'past'):c.name&&c.category.startsWith('国际')?'intl':''
- return `<span class="tag ${tone}">${status||(c.kind?entryTypes[c.kind]:c.sim?'教学情景':c.category||c.type)}</span>`
+ return `<span class="tag ${tone}"${status?` data-law-state="${html(c.id)}"`:''}>${status||(c.kind?entryTypes[c.kind]:c.sim?'教学情景':c.category||c.type)}</span>`
 }
 
 function metadata(c){return `<div class="meta">${icon('calendar',15)}${c.date?.replaceAll('-','.')||'教学情景'}<em></em>${icon('pin',16)}${html(c.area)}</div>`}
@@ -12451,7 +13424,7 @@ function featureCards(){return (feature?['ever-given','jinhong198-2025']:['sanch
 function smallLaw(c){return `<a class="smallLaw" href="${path(c)}"><span class="smallIcon ${c.category.startsWith('国际')?'intl':''}">${icon(c.category.startsWith('国际')?'globe':'file',21)}</span><div>${html(c.name)}</div>${badge(c)}</a>`}
 function jumpLinks(){return hot.map(t=>`<a href="#/search?q=${encodeURIComponent(t)}">${t}</a>`).join('')}
 function headingFor(id,label){
- return ({'ask-crew-changes':'记分新旧对照','ask-sz-inspect':'盐田港安检'})[id]||label
+ return ({'sz-navigation':'深圳限速图','ask-crew-year':'船员跨年记分','ask-service-move':'业务新入口','ask-crew-changes':'记分新旧对照','ask-sz-inspect':'盐田港安检'})[id]||label
 }
 function updateLinks(){
  const entries=(readerData.highlights||[]).filter(([id])=>lookup(id))
@@ -12529,6 +13502,8 @@ function provision(c,num){
  return c.points.findIndex(([t])=>searchable(t).includes('第'+num+'条'))
 }
 function resultPath(c,q){
+ if(c.id===localRule&&q){const n=navigationTopic(clean(q));if(n>0)return path(c)+'?article='+n}
+ if(c.id===fishLaw&&q&&/内陆|内河|内湖|淡水|湖泊/.test(q)&&!/第.+条/.test(q))return path(c)+'?article=18' 
  const num=c.points&&q&&clean(q).match(/第(\d+)条/)?.[1]
  return path(c)+(num&&provision(c,num)>=0?'?article='+num:'')
 }
@@ -12614,7 +13589,7 @@ const aliases={
  'ask-tide-trapped':'被困礁石 潮水 涨潮怎么办',
  'sanchi-2018':'桑吉号 桑吉轮 东海油轮相撞',
  'eastern-star-2015':'东方之星号 东方之星沉船 东方之星事故',
- 'colregs':'海上避碰规则 国际避碰规则',
+ 'colregs':'避碰规则 海上避碰规则 国际避碰规则 国际海上避碰规则',
  'maritime-safety-law':'海安法 海上安全法',
  'inland-safety':'内河安全条例',
  'term-ais':'船舶识别 船舶定位 船只自动识别',
@@ -12641,26 +13616,61 @@ for(const c of laws){
 // The two editions reuse article numbers for different purposes.
 function pointsMatches(t){
  const earlier='crew-violation-points-2015',later='crew-violation-points-2026'
- const intro='ask-crew-points',study='ask-crew-deduction'
- if(!/记分|扣分|减分|满分学习|船员积分|(?:船员|海员).{0,10}(?:记|扣|满|积|有).{0,4}(?:分|十五)|海船员.*(600|95)号|电子(?:适任)?证书.{0,5}(限制|被扣|扣留)/.test(t)||/驾照|机动车|驾驶证|汽车|罚款减免/.test(t))return
+ const intro='ask-crew-points',study='ask-crew-deduction',compare='ask-crew-changes'
+ const crew=/船员|海员|适任证|游艇操作|引航员/.test(t)
+ const points=/记分|扣分|减分|销分|消分|满分学习|船员积分|(?:两次|一次)[48四八]分|(?:记|扣|满|积|有|共|计|减|抵|每次|一次).{0,4}(?:\d{1,2}|[一二三四五六七八九十两]+)分(?!钟|之|贝)/.test(t)
+ const dates=/跨年|过年|年末|年底|明年|来年|次年|第二年|元旦|清零|清掉|重置|重新(?:计算|起算)|哪(?:一)?年|算在|周期|几月|12月.*1月|十二月.*一月/.test(t)
+ const certificates=crew&&/(?:几|多|两|2|三|3|不同)(?:本|个|种|张)?(?:船员)?(?:适任)?(?:证书|证件|证|职务)/.test(t)&&/分开|记分|扣分|分数|算|累计|\d分/.test(t)
+ const paperwork=crew&&/(?:违法|违章|罚单|处罚|决定书|告知书|通知书|记分|扣分)/.test(t)
+ if(/海船员.*737号|实施.*船员违法记分办法.*工作事项|2015.*配套通知/.test(t))return [noticeId]
+ if(/农渔发.*2022.*10号/.test(t))return [fishLaw]
+ if((points||dates||/学法/.test(t))&&(/交警|交管12123|小汽车|交通违章|机动车|驾驶汽车|开汽车|闯红灯|交规/.test(t)||/汽车|驾照|驾驶证/.test(t)&&!/游艇|海船|船舶/.test(t)))return []
+ if(points&&/考试成绩|及格|考了|卷面|试题|答题|理论考试(?:记|扣)|考试扣/.test(t)&&!/违法记分|满分培训|记分办法|减分学习|满分考试/.test(t))return []
+ const fishery=/渔船|渔业|渔政|渔民/.test(t)
+ const mixed=/(?:12|十二)分.*(?:15|十五)分|(?:15|十五)分.*(?:12|十二)分/.test(t)
+ const annual=crew&&/(?:12|十二|14|十四|15|十五)分(?!钟|之|贝)/.test(t)
+ if(fishery&&(points||annual||/清零|扣证|满分|复核|[0-9一二三四五六七八九十]+分(?!钟|之|贝)/.test(t))){
+    if(/内陆|内河|内湖|淡水|湖泊/.test(t)||/第\d+条|办法|标准|条文|文号/.test(t))return [fishLaw]
+    if(mixed)return [fisherId,cycleId,fishLaw]
+    return [fisherId,fishLaw]
+ }
+ if((mixed||annual||points)&&/(?:^|[^0-9])(?:12|十二)分(?!钟|贝|之)/.test(t)&&!/办法|文号|第\d+条/.test(t))return /游艇|引航|客轮|商船|集装箱船|货轮/.test(t)?[cycleId,intro]:[cycleId,fisherId,intro]
+ if(/罚款减免|超市积分|手机积分|信用分/.test(t))return
+ if(!points&&!annual&&!certificates&&!(dates&&paperwork)&&!/海船员.*(600|95)号|电子(?:适任)?证书.{0,5}(限制|被扣|扣留)|船员.{0,6}(?:法规培训|满分考试|满分培训|法规学习|满分复考)/.test(t))return
  const old=/2015|600号|旧版|老版|2026年(?!版|修订|发布|印发|第?95号)/.test(t)&&!/2026年版/.test(t)
- const newer=/2027|新版|新规|2026(?:年)?版|95号|2026.*95|电子(?:适任)?证书/.test(t)
+ const newer=/2027|新版|新规|2026(?:年)?(?:版|发布|印发|修订|公布|新修)|95号|2026.*95|电子(?:适任)?证书/.test(t)
  const version=newer?later:old?earlier:null
- // 1 January 2027, China Standard Time. Keep both editions accessible in either period.
  const editions=newPointsInEffect()?[later,earlier]:[earlier,later]
  const numbers=[...t.matchAll(/第(\d+)条/g)].map(m=>m[1])
  if(numbers.length){
-   const candidates=version?[version]:editions
+   const ambiguous=/2026年(?:中华人民共和|船员|海员|的|第)/.test(t)&&!/年版|生效|施行|实施|发布|旧版|新版|95号|600号/.test(t)
+   const candidates=ambiguous?[earlier,later]:version?[version]:editions
    return candidates.filter(id=>numbers.every(n=>provision(lookup(id),n)>=0))
  }
- if(/新旧|新老|对比|对照|变化|区别|差别|改了什么|两个版本|两版|旧版.*新版|新版.*旧版/.test(t))return ['ask-crew-changes',...editions,intro]
+ if(/(?:两次|2次|一次|1次).{0,3}(?:4|8|四|八)分/.test(t)&&/8分|八分/.test(t)&&/4分|四分/.test(t))return [study,later,intro]
+ if(/新旧|新老|对比|对照|变化|区别|差别|改了什么|两个版本|两版|旧版.*新版|新版.*旧版/.test(t)&&!/(?:14|十四).*(?:15|十五)分/.test(t))return [compare,...editions,intro]
+ if(certificates)return dates?[cycleId,compare,noticeId,later]:[compare,noticeId,later]
+ if(/(?:15|十五)分/.test(t)&&/减分|消分|销分|学法/.test(t)&&!/未满|没有满|不满|不足|没到|没满|未达到/.test(t))return [intro,study,cycleId,...editions]
+ if((dates||/记分日期|记分告知书|记分通知书|(?:14|十四)分.{0,6}(?:15|十五)分/.test(t))&&!/海船员|第\d+条|文号|第?95号|600号/.test(t)){
+   if(!version||/跨年|明年|清零|周期|算在|哪年|重置|违章|告知书|通知书|记分日期|处理|怎么办|如何|怎么|满.*分/.test(t))return [cycleId,intro,...editions,noticeId]
+ }
+ if(/过年|明年|来年|次年|第二年|哪一年|重新起算|清掉/.test(t)&&!/办法|文号/.test(t))return [cycleId,intro,...editions]
+ if(/报名|注册地|发证地|签发地|满分考试|复考|补考|再考|满分培训|法规培训|考核没过|再申请|满分学习|没通过|考不过|考试不合格/.test(t)&&!/减分|学法/.test(t))return [intro,compare,...editions,noticeId]
+ if(/减分|学法|消分|销分|单次|一次.{0,3}(8|八)分/.test(t)&&!/海船员|95号|600号/.test(t))return [study,later,intro]
+ if(/记分办法/.test(t)&&/游艇|引航员|适用谁|哪些人|适用范围/.test(t))return version?[version]:editions
  if(version)return [version,...(version===earlier?[intro]:[study,intro])]
- if(/减分|学法|单次|一次.{0,3}(8|八)分/.test(t))return [study,later,intro]
  if(/办法|海船员|规定/.test(t))return [...editions,intro]
  return [intro,...editions,study]
 }
+function portalMatches(t){
+ if(/事故|法院|第\d+条|条例|办法|规定|判决|工资|欠薪|诉讼/.test(t))return
+ if(/综合服务(?:系统|平台)|原海事系统/.test(t)||/船员电子申报|船舶检验(?:管理信息)?(?:系统|平台|入口)|船舶进出港报告|船舶登记系统|航运公司安全管理|海事一网通办|一网通办(?:登录|平台|系统)|海事通(?:pc端|电脑端|平台|系统)/.test(t)&&/下线|迁移|搬到|去哪|哪[里儿]|网址|进不去|打不开|登录|入口|怎么进|登不[上入]|上不去|登录不上/.test(t)){
+   if(/游艇/.test(t)&&/电子|证照|证书/.test(t))return ['ask-yacht-electronic','ask-service-move']
+   return ['ask-service-move']
+ }
+}
 function yachtMatches(t){
- if(!/游艇|海船员.*163号/.test(t)||/事故|法院|判决|裁判|拒赔|保险|诉讼|电子海图|第\d+条|记分|扣分|求救|遇险|救援|落水|报警|船员工资|欠薪/.test(t))return
+ if(!/游艇|海船员.*163号/.test(t)||/事故|法院|判决|裁判|拒赔|保险|诉讼|电子海图|第\d+条|记分|扣分|销分|减分|消分|(?:记|扣).{0,4}(?:\d{1,2}|[一二三四五六七八九十]+)分|求救|遇险|救援|落水|报警|船员工资|欠薪/.test(t))return
  const rules='yacht-safety',cert='yacht-license',renew='ask-sz-yacht-renew',later='ask-yacht-expired',scope='ask-yacht-scope',test='ask-yacht-exam',kind='ask-yacht-type',anchor='ask-yacht-anchor'
  if(/培训.*考试.*发证办法|游艇发证办法|游艇驾驶证管理办法|海船员.*163号/.test(t))return [cert,test,renew]
  if(/游艇安全管理规定|游艇管理规定/.test(t))return [rules,cert]
@@ -12686,6 +13696,10 @@ function questionMatches(q){
   if(/撞了|进水了|漏水|受伤|起火了|着火了|出事了|急需帮助|失去联系/.test(t)&&!/事故报告|案例|调查报告|复盘/.test(t))return ['ask-report','ask-sz-help']
   return
  }
+ const local=navigationTopic(t)
+ if(local!==undefined)return local<0?[]:[localRule]
+ const portal=portalMatches(t)
+ if(portal)return portal
  const routed=readerIntent(q)
  if(routed?.ids)return routed.ids
  const yacht=yachtMatches(t)
@@ -12809,12 +13823,13 @@ const quickHelp='<a class="match" href="#/help"><span class="tag past">求助</s
 function serviceHit(q,wide=false){
  const pay=payQuery(q)&&!crewTopic(q)
  const distress=urgentQuery(q)
- const adminRequest=pay||/工资单|工资条|工资明细|月薪账目|船上投诉/.test(clean(q))
+ const adminRequest=pay||(!/报警/.test(q)&&/记分|扣分|减分|学法|记了.{0,4}分|扣了.{0,4}分|渔政.*分/.test(clean(q)))||/工资单|工资条|工资明细|月薪账目|船上投诉/.test(clean(q))
  if(distress&&(!adminRequest||urgentQuery(clean(q).replace(/求助|报警/g,''))))return wide?`<a href="#/help" class="alarm">${artIcon('buoy')} 中国大陆水上遇险求救　<b>12395</b><span>查看报警提示</span></a>`:quickHelp
  if(pay&&!courtQuery(q)&&!/渔船|渔业船|外籍船|外国船|内河|外轮/.test(q)){
    const url=path(lookup('ask-sz-crew-pay'))
    return `<a class="${wide?'alarm serviceHit':'match'}" href="${url}"><span class="tag">船员权益</span>深圳咨询电话与办事窗口</a>`
  }
+ if(navigationTopic(clean(q))!==undefined)return ""
  const guided=readerIntent(q)
  if(guided?.href)return intentLink(guided,wide)
  const option=[
@@ -12965,15 +13980,17 @@ function listing(){
  input.addEventListener('compositionend',()=>{if(compact.matches&&window.scrollY&&input.getBoundingClientRect().top<0)window.scrollTo(0,0);refilter()})
  for(let b of $$('[data-filter]'))b.onclick=()=>{f=b.dataset.filter;for(let a of $$('[data-filter]'))a.setAttribute('aria-pressed',a===b);refilter()}
  if(isCase){$('#area').onchange=e=>{a=e.target.value;refilter()};$('#sort').onchange=e=>{sort=e.target.value;refilter()}}
+ refreshEditions=refresh
  refresh();
 }
 const topicLink=t=>`<a class="keyword" href="#/search?q=${encodeURIComponent(t)}">${html(t)}</a>`
-function source(c){return c.url?`<aside class="box source">${c.sz?`<h3>查阅提示</h3>`:`<h3>资料来源</h3><p>${html(c.source)}</p>${ext(c.url,c.date?'查阅事故资料':c.id==='ship-cleaning'?'查阅标准信息':c.category.startsWith('国际')?'查阅官方资料':'阅读法规原文','primary')}`}${sourceExtras(c)}${c.extra&&c.id!=='sz-navigation'?ext(c.extra[1],html(c.extra[0]),'altlink'):''}${c.id==='mlc'?ext(orgLinks[10][1],'外交部条约库 · 缔约信息','altlink'):''}<small>${c.id==='mlc'?'首个链接为历史参考。含 2022 年修正案的中文本在国际劳工组织网站，部分网络可能限制访问。':c.name?'条文要点为中文导读。适用版本、修正案及施行日期请以正式文件为准。':'经过据公开资料整理。复盘问题和延伸阅读用于学习，不代表调查结论或责任认定。'}</small></aside>`:'<aside class="box"><h3>教学情景</h3><p>由原库练习材料改编，用于讨论。情节与船名不作为真实事故记录。</p></aside>'}
+function source(c){return c.url?`<aside class="box source">${c.sz?`<h3>查阅提示</h3>`:`<h3>资料来源</h3><p>${html(c.source)}</p>${ext(c.startPage?c.url+'#page='+c.startPage:c.url,c.date?'查阅事故资料':c.id==='ship-cleaning'?'查阅标准信息':c.category.startsWith('国际')?'查阅官方资料':'阅读法规原文','primary')}`}${sourceExtras(c)}${c.extra&&c.id!=='sz-navigation'?ext(c.extra[1],html(c.extra[0]),'altlink'):''}${c.id==='mlc'?ext(orgLinks[10][1],'外交部条约库 · 缔约信息','altlink'):''}<small>${c.id==='mlc'?'首个链接为历史参考。含 2022 年修正案的中文本在国际劳工组织网站，部分网络可能限制访问。':c.name?'条文要点为中文导读。适用版本、修正案及施行日期请以正式文件为准。':'经过据公开资料整理。复盘问题和延伸阅读用于学习，不代表调查结论或责任认定。'}</small></aside>`:'<aside class="box"><h3>教学情景</h3><p>由原库练习材料改编，用于讨论。情节与船名不作为真实事故记录。</p></aside>'}
 function passage(c,t,s,i,selected){
  const page=c.pointPages?.[i]
  const locate=page?ext(c.url+'#page='+page,'原文第 '+page+' 页','under originalPage'):''
+ const continuation=c.continued?.[i]
  const active=i===selected
- return `<section${active?' class="located" id="located" tabindex="-1" aria-labelledby="locatedHeading"':''}><h3${active?' id="locatedHeading"':''}>${active?`<small class="inLaw">${html(c.name)}</small>`:''}${html(t)}</h3>${active?applicability(c,true):''}<p>${html(s)}</p>${locate}${active?`<a class="under" href="${path(c)}">回到法规开头</a>`:''}</section>`
+ return `<section${active?' class="located" id="located" tabindex="-1" aria-labelledby="locatedHeading"':''}><h3${active?' id="locatedHeading"':''}>${active?`<small class="inLaw">${html(c.name)}</small>`:''}${html(t)}</h3>${active?applicability(c,true):''}${provisionBody(c,s,i+1)}${active?waterIndex(c,Number(params.get('article'))):''}${locate}${continuation?ext(c.url+'#page='+continuation,'续文第 '+continuation+' 页','under nextPage'):''}${active?`<a class="under" href="${path(c)}">回到法规开头</a>`:''}</section>`
 }
 function detail(c){
  if(!c)return missing()
@@ -12989,8 +14006,8 @@ function detail(c){
  <div class="breadcrumbs"><a href="#/home">首页</a> / <a href="#/${parent}">${titles[parent]}</a></div>
  <div class="detailGrid"><article class="box text">
  <div class="detailTop"><div class="labels">${badge(c)}${stamp(c)}${isLaw?html(c.version):c.sim?'模拟练习':metadata(c)}</div><div class="tools">${fav(c)}<button data-action="copy" aria-label="复制链接" title="复制链接">${icon('copy',18)}</button><button data-action="print" aria-label="打印" title="打印">${icon('print')}</button></div></div>
- <h1>${html(c.name||c.title)}</h1><p class="origin">${html(c.agency||c.location)}${c.url&&!c.sz?ext(c.url,c.date?"查看事故来源":"查看官方来源","quicksource"):""}</p>
- ${applicability(c)}${pointsNav(c)}${yachtNav(c)}${scopeText(c)}${c.id==='marine-environment-law'?'<div class="notice">本法已废止。<a href="#/law/ecology-code">查阅《中华人民共和国生态环境法典》</a></div>':''}
+ <h1>${html(c.name||c.title)}</h1><p class="origin">${html(c.agency||c.location)}${c.url&&!c.sz?ext(c.startPage?c.url+'#page='+c.startPage:c.url,c.date?"查看事故来源":"查看官方来源","quicksource"):""}</p>
+ ${applicability(c)}${crossYearLink(c)}${pointsNav(c)}${yachtNav(c)}${waterIndex(c)}${scopeText(c)}${c.id==='marine-environment-law'?'<div class="notice">本法已废止。<a href="#/law/ecology-code">查阅《中华人民共和国生态环境法典》</a></div>':''}
  <p class="abstract">${html(c.summary)}</p>
  <div class="keywords">${c.tags.map(topicLink).join('')}</div>
  <h2>${isLaw?'条文导读':c.sim?'情景经过':'事件经过'}</h2>
@@ -13055,7 +14072,9 @@ function about(){
 }
 function missing(){frame('未找到资料','该条目暂时无法打开。','<a class="primary" href="#/home">返回首页</a>')}
 function go(hash){if(location.hash===hash)render();else location.hash=hash}
+let refreshEditions
 function render(top=true){
+ refreshEditions=null
  visitPage()
  delete main.dataset.record
  if(dialog.open)dialog.close();mast.classList.remove('expanded');
@@ -13197,7 +14216,7 @@ if(mobileReady){
  },true)
 }
 render()
-
+if(mobileReady)watchPolicyDate()
 
 function notebook(){
  const notes=catalog.filter(c=>String(getLocal('notes-'+c.id,'')).trim());

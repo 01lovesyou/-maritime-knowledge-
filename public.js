@@ -67,7 +67,7 @@ function publicIntro(){
 }
 function referenceBox(c){
  const judicial=c.kind==='ruling'
- return `<div class="box source">${c.sz?`<h3>查阅提示</h3>`:`<h3>资料来源</h3><p>${html(c.source)}</p>${ext(c.url,judicial?'查阅法院发布原文':'查阅参考资料','primary')}`}${sourceExtras(c)}<small>${judicial?'同一网页可能包含多案。请按案名查找，适用法律以裁判当时的规定为准。':c.kind==='term'?'这里用日常语言解释术语。涉及法律定义或技术指标，请核对所引文件。':c.id==='ask-passenger-feedback'?'咨询投诉由主管部门受理，本站不收集订单和联系方式。':c.group==='船员权益'?'涉及具体纠纷，请向服务窗口核实办理地点和所需材料。':c.group==='船舶办事'?'请选择对应事项及受理机关，提交材料以办事指南为准。':c.group==='海事执法'?'请按违法事项、发生时间和适用条件查阅原文。':'实际乘船请留意当地公告，并听从现场工作人员指挥。'}</small></div>`
+ return `<div class="box source">${c.sz?`<h3>查阅提示</h3>`:`<h3>资料来源</h3><p>${html(c.source)}</p>${ext(c.url,judicial?'查阅法院发布原文':'查阅参考资料','primary')}`}${sourceExtras(c)}<small>${judicial?'同一网页可能包含多案。请按案名查找，适用法律以裁判当时的规定为准。':c.kind==='term'?'这里用日常语言解释术语。涉及法律定义或技术指标，请核对所引文件。':c.id===fisherId?'请向记分的渔政执法机构核实。内陆渔业须另查本省规定。':c.id===cycleId?'跨期事项请向办理记分的海事管理机构核实，本文不查询个人记录。':c.id==='ask-passenger-feedback'?'咨询投诉由主管部门受理，本站不收集订单和联系方式。':c.group==='船员权益'?'涉及具体纠纷，请向服务窗口核实办理地点和所需材料。':c.group==='船舶办事'?'请选择对应事项及受理机关，提交材料以办事指南为准。':c.group==='海事执法'?'请按违法事项、发生时间和适用条件查阅原文。':'实际乘船请留意当地公告，并听从现场工作人员指挥。'}</small></div>`
 }
 function matching(c){
  const words=[...new Set([c.abbr,c.short,...c.tags].filter(t=>t&&t.length>1))];
@@ -110,10 +110,169 @@ const pointsEditions=[
  ['crew-violation-points-2015','2015 年版','2016 至 2026 年'],
  ['crew-violation-points-2026','2026 年版','2027 年 1 月 1 日起']
 ]
-function newPointsInEffect(){return Date.now()>=Date.UTC(2026,11,31,16)}
+
+const changeAt=Date.UTC(2026,11,31,16)
+function newPointsInEffect(){return Date.now()>=changeAt}
+const penaltyDate=()=>newPointsInEffect()?'原定的五年有效期已届满。':'原定有效期至 2026 年 12 月 31 日。'
+// Year-end cases use the reader's documents, never the clock, to explain individual records.
+const cycleId='ask-crew-year',noticeId='crew-points-notice-2015'
+const cycleExamples=[
+ ['14','全年累计，未满 15 分','周期结束，按规定重新起算',[[0,9],[1,4]]],
+ ['15','扣证后还没通过考试','跨年仍不能继续在船上服务',[[0,14],[1,14],[1,9]]],
+ ['跨年','12 月发生，1 月才收文','先确认这笔记分属于哪一年',[[1,7],[1,20]]]
+]
+const fisherId='ask-fisher-year',fishLaw='marine-fisher-points'
+const fishExamples=[
+ ['9','处罚均已履行完毕','下一记分周期从零起算',[[2,9],[2,4]]],
+ ['9','有一笔处罚还没履行完','相应记分转入下一周期',[[2,9],[2,6]]],
+ ['12','满分，渔业船员证书被扣','自扣证起 6 个月内申请培训',[[2,10],[2,14],[2,17]]]
+]
+function cycleSwitch(c){
+ return `<nav class="cycleSwitch" aria-label="按记分文书选择适用规则">
+ <strong>先看文书，谁给你记的分？</strong><div>${[
+   [cycleId,'海事管理机构','海事记分','15'],[fisherId,'渔政执法机构','海洋渔业','12']
+ ].map(([key,org,regime,mark])=>{
+   const active=c.id===key
+   return `<a href="#/answer/${key}"${active?' aria-current="page"':''}><b>${org}${icon(active?'check':'next',16)}</b><span>${regime} · 满 ${mark} 分</span></a>`
+ }).join('')}</div></nav>`
+}
+function cycleLinks(pairs){
+ return pairs.map(([i,n])=>{
+    const [id,year]=i===2?[fishLaw,'渔业办法']:pointsEditions[i]
+    return `<a href="#/law/${id}?article=${n}">${year} · 第 ${n} 条${icon('next',14)}</a>`
+ }).join('')
+}
+function cycleAnswer(c){
+ const opened=mobileReady&&currentVisit?.expandedCases||[]
+ const fish=c.id===fisherId
+ const examples=(fish?fishExamples:cycleExamples).map(([mark,title,outcome,articles],i)=>{
+  const note=c.steps[i][1]
+  return `<details class="cycleCase" data-example="${i}" ${opened.includes(i)?'open':''}>
+   <summary><span class="cycleMark">${mark}${fish||i<2?'<small>分</small>':''}</span><span class="cycleFact"><b>${title}</b><span>${outcome}</span></span>${icon('down',18)}</summary>
+   <div class="cycleProof"><p>${html(note)}</p><div class="cycleLinks">${cycleLinks(articles)}
+   ${!fish&&i===1?'<a href="#/answer/ask-crew-points">去哪里报名、考试？'+icon('next',14)+'</a>':''}
+   ${!fish&&i===2?`<a href="#/law/${noticeId}">2015 年配套通知 · 第三部分${icon('next',14)}</a>`:''}</div></div>
+  </details>`
+ }).join('')
+ return `${cycleSwitch(c)}<p class="definition cycleIntro">${html(c.summary)}</p>
+ <section class="cyclePanel" aria-labelledby="caseLabel"><div class="caseBand"><h2 id="caseLabel">三种模拟情形</h2><span>展开查依据</span></div>${examples}</section>
+ <div class="cycleNext"><h2>${html(c.steps[3][0])}</h2><p>${html(c.steps[3][1])}</p></div>
+ ${fish?`<div class="cycleLinks">${cycleLinks([[2,13],[2,18]])}</div>`:pointsNav(c)}${ext(c.extra[1],html(c.extra[0]),"under")}`
+}
+function businessDesk(c){
+ const portal=lookup('ask-service-move')
+ if(c.id==='ask-yacht-electronic')return `<div class="deskLinks">${ext(portal.extra[1],'去海事一网通办 ↗','onlineDesk')}<a href="${path(portal)}">原系统下线后去哪里办？${icon('next',16)}</a></div>`
+ if(c.id!==portal.id)return ''
+ return `<nav class="deskLinks" aria-label="选择海事业务入口">${ext(c.extra[1],'海事一网通办 ↗','onlineDesk')}${ext(c.backup[1],'海事通电脑端 ↗')}</nav>`
+}
+function extraStep(c,n){
+ if(c.id==='ask-service-move'&&n===2)return '<div class="deskLinks"><a href="tel:4000100220">系统服务咨询　400-010-0220</a></div>'
+ if(c.id==='ask-crew-points'&&n===2)return `<div class="cycleLinks">${cycleLinks([[0,11],[1,12]])}</div>`
+ if(c.id==='ask-crew-points'&&n===4)return `<div class="cycleLinks"><a href="#/law/${noticeId}">2015 年配套通知 · 第五部分${icon('next',14)}</a>${cycleLinks([[1,13]])}</div>`
+ if(c.id==='ask-crew-changes'&&n===1)return `<div class="cycleLinks"><a href="#/law/${noticeId}">2015 年配套通知 · 第七部分${icon('next',14)}</a></div>`
+ if(c.id==='ask-crew-deduction'&&n===2)return `<div class="cycleLinks">${cycleLinks([[1,15],[1,16]])}</div>`
+ return ''
+}
+function crossYearLink(c){
+ if(c.id===fishLaw)return `<a class="openCases" href="#/answer/${fisherId}">${icon('calendar',20)}<span>同样记 9 分，为什么有人要转到下一年？</span>${icon('next',17)}</a>`
+ if(!pointsEditions.some(([id])=>id===c.id)&&!['ask-crew-changes','ask-crew-deduction','ask-crew-points',noticeId].includes(c.id))return ''
+ return `<a class="openCases" href="#/answer/${cycleId}">${icon('calendar',20)}<span>跨年怎么算？先分海事和渔政</span>${icon('next',17)}</a>`
+}
+// Keep the chosen document and any draft notes in place across midnight or a suspended tab.
+function watchPolicyDate(){
+ let seen=newPointsInEffect(),timer
+ const update=()=>{
+   clearTimeout(timer)
+   const active=newPointsInEffect()
+   if(!active)timer=setTimeout(update,Math.min(86400000,Math.max(1,changeAt-Date.now())))
+   if(active===seen)return
+   seen=active
+   const focused=document.activeElement
+   const track=focused?.closest('#suggest a,#list a,#matches a')
+   const href=track?.getAttribute('href')
+   const region=track?.closest('#suggest,#list,#matches')?.id
+   for(const node of $$('[data-law-state]')){
+     const status=lawState(lookup(node.dataset.lawState))
+     if(status){
+       node.textContent=status
+       node.classList.toggle('past',status!=='已施行')
+     }
+   }
+   for(const node of $$('[data-old-term]'))node.textContent=penaltyDate()
+   for(const nav of $$('.editionNav')){
+     const tag=nav.querySelector('b')
+     const dest=nav.querySelectorAll('div a span')[active?1:0]
+     if(tag&&dest)dest.append(tag)
+   }
+   if($('#list [data-law-state]')&&$('.listpage input[type=search]')?.value)refreshEditions?.()
+   const hints=$('#suggest')
+   if(hints&&!hints.hidden) $('.homeSearch input')?.oninput?.()
+   if(dialog.open&&$('#matches'))$('#dialog input')?.oninput?.()
+   if(region&&href&&!track.isConnected)$$('#'+region+' a').find(a=>a.getAttribute('href')===href)?.focus({preventScroll:true})
+ }
+ update()
+ window.addEventListener('pageshow',update)
+ window.addEventListener('focus',update)
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()})
+ document.addEventListener('toggle',e=>{
+    if(!currentVisit||!e.target.matches?.('.cycleCase')||!e.target.isConnected)return
+    currentVisit.expandedCases=$$('.cycleCase[open]').map(el=>Number(el.dataset.example))
+ },true)
+ const unfolded=new Set()
+ window.addEventListener('beforeprint',()=>{for(const el of $$('.cycleCase:not([open])')){unfolded.add(el);el.open=true}})
+ window.addEventListener('afterprint',()=>{for(const el of unfolded)el.open=false;unfolded.clear()})
+}
+// Limit lookups are scoped to the jurisdiction. Never derive a vessel's position from a place name.
+const localRule='sz-navigation'
+function navigationTopic(t){
+ if(!t||/第\d+条|事故|案例|碰撞|判决|法院|欠薪|船票|停航|乘客|船班|船期|几点开|开不开|时刻表|退票|什么时候开|海事处罚|记分|扣分/.test(t))return
+ const speeding=/限速|航速限制|速度限制|限多少|能开多快|最多几节|(?:多少|几|[0-9]+)节(?!假|气)|船速上限|最高航速|最快能开|限制航速/.test(t)
+ const vessel=/水域|船|海上|航道|游艇|港池|海事|航速|海域|浮标|限速示意图/.test(t)
+ if(speeding&&vessel&&/香港|澳门|珠海|广西|海南|广州|福建|上海|山东|江苏|浙江|大连|湛江|国外/.test(t)&&!/深圳水域船舶安全航行规定/.test(t))return -1
+ if(!/深圳|深海通航|蛇口|铜鼓航道|大鹏湾|大铲北|赤湾航道|茅洲河|深中通道|深港|蛇口邮轮/.test(t))return
+ if(/高速公路|公里每小时|汽车|机动车|地铁|高速路|公交|隧道测速/.test(t))return
+ if(/富余水深|富裕水深|船底余量/.test(t))return 6
+ if(/富裕高度|富余高度|架空管线/.test(t))return 7
+ if(/能见度|米能过桥|大雾|风力|台风|雾天/.test(t)&&/桥区|过桥|通航孔|桥孔/.test(t))return 31
+ if(/桥区/.test(t)&&/范围|几米|多大|多少米|边界/.test(t))return 46
+ if(/桥区/.test(t)&&/锚泊|抛锚|钓鱼|捕捞|追越|掉头/.test(t))return 28
+ if(/桥区|过桥/.test(t)&&/港珠澳|深中通道/.test(t))return 33
+ if(/禁锚|锚泊限制/.test(t))return 36
+ if(/大鹏湾/.test(t)&&/推荐航线/.test(t))return /边界|范围|坐标/.test(t)?43:25
+ if(/深圳西部/.test(t)&&/公共航路|定线制/.test(t))return /边界|范围|坐标/.test(t)?42:21
+ if(/内河通航水域|茅洲河/.test(t)&&/范围|水域|边界|坐标/.test(t))return 41
+ if(/蛇口/.test(t)&&/(?:高速客船.*(?:专用|航道|开多快|限速|浮标|港池|节|航速|规定))|高速客船专用航道|g(?:[1-9]|10)号?浮标/.test(t))return 24
+ if(speeding&&/蛇口/.test(t)&&/高速客船/.test(t))return 24
+ if(!speeding||!vessel&&!/东部|深海通航|蛇口|铜鼓|赤湾/.test(t))return
+ if(/游艇/.test(t))return 38
+ if(/休闲船|观光船/.test(t)&&/东部|大鹏/.test(t))return 39
+ if(/渔船/.test(t))return 40
+ if(/高速船|高速客船|休闲船|观光船/.test(t))return 0
+ return 11
+}
+function waterIndex(c,active=0){
+ if(c.id!==localRule)return ''
+ const full=[[11,'分区限速与附图'],[24,'蛇口高速客船'],[39,'东部载客休闲船'],[38,'游艇限制水域'],[6,'富余水深'],[25,'大鹏湾推荐航线'],[31,'桥区禁止通行'],[41,'深圳内河范围']]
+ if(active&&![11,24,38,39,40].includes(active))return ''
+ const rows=active?full.slice(0,4):full
+ const msg=active?'请核对船型和水域。限速上限不等于当时的安全航速。':'按船型或水域查条文'
+ return `<nav class="waterIndex${active?' inlineTopics':''}" aria-label="深圳水域航行规定条文索引">
+ <strong>${msg}</strong><div>${rows.map(([n,label])=>`<a href="#/law/sz-navigation?article=${n}"${active===n?' aria-current="page"':''}><small>第${n}条</small>${label}</a>`).join('')}</div>
+ ${ext(c.chart[1],'深圳海事局限速示意图 · PDF 约 56 MB ↗','chartLink')}
+ <span>官方图注提示不宜作航行用途。${active?'<a href="#/warnings">查最新航行通告与警告</a>':'点开后可能直接下载，请留意流量。'}</span>
+ </nav>`
+}
+function provisionBody(c,s,n){
+ const speed=c.speedRows?.[n]
+ if(!speed)return `<p>${html(s)}</p>`
+ const [scope,pairs,notes]=speed
+ return `<p>${html(scope)}</p><dl aria-label="分段或分区航速上限" class="speedList ${n===24?'routeLegs':''}">${pairs.map(([name,num])=>`<div><dt>${html(name)}</dt><dd>${num}<span> 节</span></dd></div>`).join('')}</dl><p>${html(notes)}</p>`
+}
+
 function lawState(c){
  switch(c.id){
   case 'marine-environment-law':return '已废止'
+  case noticeId:
   case 'crew-violation-points-2015':return newPointsInEffect()?'已废止':'施行至 2026 年底'
   case 'crew-violation-points-2026':return newPointsInEffect()?'已施行':'尚未施行'
   case 'maritime-penalty-procedure':return newPointsInEffect()?'原期限已届满':'即将届满'
@@ -124,18 +283,18 @@ function applicability(c,compact=false){
  const state=lawState(c)
  if(!state||c.id==='marine-environment-law')return ''
  if(c.id==='maritime-penalty-procedure'){
-   const timing=newPointsInEffect()?'原定的五年有效期已届满。':'原定有效期至 2026 年 12 月 31 日。'
-   return `<aside class="legalAlert"><b>有效期提示</b>${timing}适用 2027 年及以后的事项前，请先向主管机关核实是否续期或已有新文件。${compact?'':'<a href="#/law/maritime-penalty-procedure?article=92">查看第九十二条</a>'}</aside>`
+
+   return `<aside class="legalAlert"><b>有效期提示</b><span data-old-term>${penaltyDate()}</span>适用 2027 年及以后的事项前，请先向主管机关核实是否续期或已有新文件。${compact?'':'<a href="#/law/maritime-penalty-procedure?article=92">查看第九十二条</a>'}</aside>`
  }
  if(compact){
-  const earlier=c.id===pointsEditions[0][0]
+  const earlier=c.id===noticeId||c.id===pointsEditions[0][0]
   const dates=earlier?'2016 至 2026 年适用':'2027 年 1 月 1 日起施行'
   return `<div class="editionDate">${dates} · <a href="#/answer/ask-crew-changes">对照新旧条文</a></div>`
  }
  return ''
 }
 function pointsNav(c){
- if(!pointsEditions.some(([id])=>id===c.id)&&!['ask-crew-points','ask-crew-deduction','ask-crew-changes'].includes(c.id))return ''
+ if(!pointsEditions.some(([id])=>id===c.id)&&![noticeId,cycleId,'ask-crew-points','ask-crew-deduction','ask-crew-changes'].includes(c.id))return ''
  const idx=newPointsInEffect()?1:0
  const compare=c.id==='ask-crew-changes'
  const links=pointsEditions.map(([id,label,dates],i)=>`<a href="${path(lookup(id))}"${c.id===id?' aria-current="page"':''}><span>${label}${idx===i?'<b>当前施行</b>':''}</span>${dates}</a>`)
@@ -158,7 +317,8 @@ function yachtNav(c){
 }
 
 function answerContent(c){
- return `${contactPanel(c)}<p class="definition">${html(c.summary)}</p>${readerBridge(c)}${ticketNav(c)}${pointsNav(c)}${editionLinks(c,0)}${(c.steps||[]).map(([h,t],i)=>`<h2>${html(h)}</h2><p>${html(t)}</p>${editionLinks(c,i+1)}`).join('')}${c.extra?ext(c.extra[1],html(c.extra[0]),'under'):''}${yachtNav(c)}`
+ if(c.id===cycleId||c.id===fisherId)return cycleAnswer(c)
+ return `${contactPanel(c)}<p class="definition">${html(c.summary)}</p>${businessDesk(c)}${readerBridge(c)}${crossYearLink(c)}${ticketNav(c)}${editionLinks(c,0)}${(c.steps||[]).map(([h,t],i)=>`<h2>${html(h)}</h2><p>${html(t)}</p>${editionLinks(c,i+1)}${extraStep(c,i+1)}`).join('')}${c.extra&&c.id!=='ask-service-move'?ext(c.extra[1],html(c.extra[0]),'under'):''}${pointsNav(c)}${yachtNav(c)}`
 }
 function publicDetail(c){
  const judicial=c.kind==='ruling',question=c.kind==='answer',parent=judicial?'courts':question?'guide':'glossary'
@@ -187,8 +347,8 @@ const standalone=false
 function offlinePage(){
  const packed=standalone
  const content=packed?'':`<div class="statGrid" id="editions">
- <article class="box servicePanel">${artIcon('beam')}<h2>完整互动版</h2><p>保留搜索、插图、海面动效、会遇演示和课堂练习。建议用系统浏览器打开。</p><a class="primary" href="atlas-offline.html" download="海事知识库.html">下载互动版 · 约 4 MB</a></article>
- <article class="box servicePanel">${artIcon('lex')}<h2>轻量文字版</h2><p>保留全部 ${catalog.length} 条资料及来源。无需运行脚本，点开标题就能读，适合弱网下载。</p><a class="primary" href="directory.html" download="海事知识库-文字版.html">下载文字版 · 约 240 KB</a></article></div>`
+ <article class="box servicePanel">${artIcon('beam')}<h2>完整互动版</h2><p>保留搜索、插图、海面动效、会遇演示和课堂练习。建议用系统浏览器打开。</p><a class="primary" href="atlas-offline.html" download="海事知识库.html">下载互动版 · 约 4.6 MB</a></article>
+ <article class="box servicePanel">${artIcon('lex')}<h2>轻量文字版</h2><p>保留全部 ${catalog.length} 条资料及来源。无需运行脚本，点开标题就能读，适合弱网下载。</p><a class="primary" href="directory.html" download="海事知识库-文字版.html">下载文字版 · 约 300 KB</a></article></div>`
  frame(packed?'正在使用离线版':'把知识库带上船',packed?'这份文件包含全部站内资料，无需联网即可阅读。':'出发前保存到手机或电脑。两种版本都只需下载一个 HTML 文件。',`${content}
  <div class="box text"><h2>离线阅读须知</h2><p>本期整理于 ${readerData.updated}。断网后不会自动更新资料。请联网查看原始文件、实时天气和航行警告。</p>
  <p>如果点击下载后显示网页，请用浏览器的下载或保存功能将文件存到本机。部分应用内的文件预览不支持交互，可改用浏览器打开。</p>
@@ -205,11 +365,11 @@ function readableSource(c){
  if(!['crew-license','ask-crew-age','ask-vessel-service','sz-navigation'].includes(c.id))return ''
  const guide=c.id==='sz-navigation'
  const [title,url]=guide?c.extra:c.backup
- return `<div class="directSource">${ext(url,html(title),'under')}<small>${guide?'解读不含完整条文和附图。原文打不开时，可在深圳海事局官网按文号“深海通航〔2025〕27号”查找。':'深圳海事局页面若未显示正文，可直接查阅此同版资料。'}</small></div>`
+ return `<div class="directSource">${ext(url,html(title),'under')}<small>${guide?'解读供参考。原文可能直接下载，请按标注页码查阅。':'深圳海事局页面若未显示正文，可直接查阅此同版资料。'}</small></div>`
 }
 function scopeText(c){
  if(!c.sz)return c.scope?`<div class="scopeText"><b>适用范围</b>${html(c.scope)}</div>`:''
- return `<div class="scopeText">${c.scope&&!c.date?`<div><b>适用范围</b>${html(c.scope)}</div>`:''}<div><b>资料来源</b>${html(c.source)} ${ext(c.url,szAction(c),'under')}</div>${readableSource(c)}</div>`
+ return `<div class="scopeText">${c.scope&&!c.date?`<div><b>适用范围</b>${html(c.scope)}</div>`:''}<div><b>资料来源</b>${html(c.source)} ${ext(c.url,szAction(c),'under')}</div>${c.id===localRule?ext(c.backup[1],'查发布通知与下载页','under'):''}${readableSource(c)}</div>`
 }
 function szAction(c){
  const pdf=/\.pdf(?:#|$)/i.test(c.url)?' · PDF':''

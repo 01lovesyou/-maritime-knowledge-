@@ -117,7 +117,7 @@ function tripCardInfo(t){
 }
 function readerIntent(q){
  const t=clean(q)
- if(!t||urgentQuery(t)||/海事法院|案号|投诉船员/.test(t))return
+ if(!t||urgentQuery(t)||navigationTopic(t)!==undefined||/海事法院|案号|投诉船员/.test(t))return
  // Generic transport phrases need a maritime context before they can imply any voyage.
  if(/高铁|动车|火车|地铁|飞机票|公交|机票|巴士|长途汽车/.test(t)&&/小孩|儿童|免费|免票|退票|停航|船票/.test(t)&&!/客船|船班|轮渡|船票|乘船|坐船|码头|客轮|渡轮/.test(t))return {ids:[]}
  if(/^(?:深圳)?(?:宝安)?(?:国际)?机场(?:的)?(?:儿童|小孩|婴儿)(?:票|免票|要买票)|^火车票/.test(t)&&!/船|码头|港口/.test(t))return {ids:[]}
@@ -256,7 +256,7 @@ const stepsByReader=[
   ['ask-sz-weather','深圳东部起雾、刮风，还能出海吗？']]],
  ['船员办事',[
   ['ask-sz-crew-pay','船公司欠薪，在深圳找谁帮忙？'],
-  ['ask-crew-changes','船员记分办法改了哪些条款？'],
+  ['ask-crew-changes','2027 年起，记分办法改了什么？'],
   ['ask-vessel-service','开航前的几项手续能一起办吗？']]],
  ['事故查证',[
   ['#/cases?sz=1','查看深圳海事局发布的调查报告'],
@@ -365,9 +365,10 @@ function applyFilters(data){
  go(dest)
 }
 function contents(){
- const nodes=$$('article.text h1, article.text h2, .provisions>section, .timeline>section, article.text .scopeText, article.text .notes, .rail .source, .rail .related')
+ const nodes=$$('article.text h1, article.text h2, .cycleCase, .provisions>section, .timeline>section, article.text .scopeText, article.text .notes, .rail .source, .rail .related')
  const label=node=>{
   if(node.matches('h1'))return '回到篇首'
+  if(node.matches('.cycleCase'))return node.querySelector('.cycleMark').textContent+' · '+node.querySelector('b').textContent
   if(node.matches('.scopeText'))return node.querySelector('.under')?'资料来源与适用范围':'适用范围'
   if(node.matches('.source'))return node.querySelector('h3').textContent
   if(node.matches('.related'))return node.querySelector('h3').textContent
@@ -382,7 +383,7 @@ function contents(){
  for(const b of $$('#dialog [data-jump]'))b.onclick=()=>{
    const target=nodes[Number(b.dataset.jump)]
    dialog.close()
-   if(target.matches('.notes'))target.open=true
+   if(target.matches('.notes,.cycleCase'))target.open=true
    if(target.matches('h1'))window.scrollTo(0,0)
    else target.scrollIntoView({block:'start'})
    target.setAttribute('tabindex','-1');target.focus({preventScroll:true})
@@ -462,7 +463,7 @@ function path(c){return `#/${c.kind||(c.name?'law':c.sim?'exercise':'case')}/${c
 function badge(c){
  const status=lawState(c)
  const tone=status?(status==='已施行'?'':'past'):c.name&&c.category.startsWith('国际')?'intl':''
- return `<span class="tag ${tone}">${status||(c.kind?entryTypes[c.kind]:c.sim?'教学情景':c.category||c.type)}</span>`
+ return `<span class="tag ${tone}"${status?` data-law-state="${html(c.id)}"`:''}>${status||(c.kind?entryTypes[c.kind]:c.sim?'教学情景':c.category||c.type)}</span>`
 }
 
 function metadata(c){return `<div class="meta">${icon('calendar',15)}${c.date?.replaceAll('-','.')||'教学情景'}<em></em>${icon('pin',16)}${html(c.area)}</div>`}
@@ -474,7 +475,7 @@ function featureCards(){return (feature?['ever-given','jinhong198-2025']:['sanch
 function smallLaw(c){return `<a class="smallLaw" href="${path(c)}"><span class="smallIcon ${c.category.startsWith('国际')?'intl':''}">${icon(c.category.startsWith('国际')?'globe':'file',21)}</span><div>${html(c.name)}</div>${badge(c)}</a>`}
 function jumpLinks(){return hot.map(t=>`<a href="#/search?q=${encodeURIComponent(t)}">${t}</a>`).join('')}
 function headingFor(id,label){
- return ({'ask-crew-changes':'记分新旧对照','ask-sz-inspect':'盐田港安检'})[id]||label
+ return ({'sz-navigation':'深圳限速图','ask-crew-year':'船员跨年记分','ask-service-move':'业务新入口','ask-crew-changes':'记分新旧对照','ask-sz-inspect':'盐田港安检'})[id]||label
 }
 function updateLinks(){
  const entries=(readerData.highlights||[]).filter(([id])=>lookup(id))
@@ -552,6 +553,8 @@ function provision(c,num){
  return c.points.findIndex(([t])=>searchable(t).includes('第'+num+'条'))
 }
 function resultPath(c,q){
+ if(c.id===localRule&&q){const n=navigationTopic(clean(q));if(n>0)return path(c)+'?article='+n}
+ if(c.id===fishLaw&&q&&/内陆|内河|内湖|淡水|湖泊/.test(q)&&!/第.+条/.test(q))return path(c)+'?article=18' 
  const num=c.points&&q&&clean(q).match(/第(\d+)条/)?.[1]
  return path(c)+(num&&provision(c,num)>=0?'?article='+num:'')
 }
@@ -637,7 +640,7 @@ const aliases={
  'ask-tide-trapped':'被困礁石 潮水 涨潮怎么办',
  'sanchi-2018':'桑吉号 桑吉轮 东海油轮相撞',
  'eastern-star-2015':'东方之星号 东方之星沉船 东方之星事故',
- 'colregs':'海上避碰规则 国际避碰规则',
+ 'colregs':'避碰规则 海上避碰规则 国际避碰规则 国际海上避碰规则',
  'maritime-safety-law':'海安法 海上安全法',
  'inland-safety':'内河安全条例',
  'term-ais':'船舶识别 船舶定位 船只自动识别',
@@ -664,26 +667,61 @@ for(const c of laws){
 // The two editions reuse article numbers for different purposes.
 function pointsMatches(t){
  const earlier='crew-violation-points-2015',later='crew-violation-points-2026'
- const intro='ask-crew-points',study='ask-crew-deduction'
- if(!/记分|扣分|减分|满分学习|船员积分|(?:船员|海员).{0,10}(?:记|扣|满|积|有).{0,4}(?:分|十五)|海船员.*(600|95)号|电子(?:适任)?证书.{0,5}(限制|被扣|扣留)/.test(t)||/驾照|机动车|驾驶证|汽车|罚款减免/.test(t))return
+ const intro='ask-crew-points',study='ask-crew-deduction',compare='ask-crew-changes'
+ const crew=/船员|海员|适任证|游艇操作|引航员/.test(t)
+ const points=/记分|扣分|减分|销分|消分|满分学习|船员积分|(?:两次|一次)[48四八]分|(?:记|扣|满|积|有|共|计|减|抵|每次|一次).{0,4}(?:\d{1,2}|[一二三四五六七八九十两]+)分(?!钟|之|贝)/.test(t)
+ const dates=/跨年|过年|年末|年底|明年|来年|次年|第二年|元旦|清零|清掉|重置|重新(?:计算|起算)|哪(?:一)?年|算在|周期|几月|12月.*1月|十二月.*一月/.test(t)
+ const certificates=crew&&/(?:几|多|两|2|三|3|不同)(?:本|个|种|张)?(?:船员)?(?:适任)?(?:证书|证件|证|职务)/.test(t)&&/分开|记分|扣分|分数|算|累计|\d分/.test(t)
+ const paperwork=crew&&/(?:违法|违章|罚单|处罚|决定书|告知书|通知书|记分|扣分)/.test(t)
+ if(/海船员.*737号|实施.*船员违法记分办法.*工作事项|2015.*配套通知/.test(t))return [noticeId]
+ if(/农渔发.*2022.*10号/.test(t))return [fishLaw]
+ if((points||dates||/学法/.test(t))&&(/交警|交管12123|小汽车|交通违章|机动车|驾驶汽车|开汽车|闯红灯|交规/.test(t)||/汽车|驾照|驾驶证/.test(t)&&!/游艇|海船|船舶/.test(t)))return []
+ if(points&&/考试成绩|及格|考了|卷面|试题|答题|理论考试(?:记|扣)|考试扣/.test(t)&&!/违法记分|满分培训|记分办法|减分学习|满分考试/.test(t))return []
+ const fishery=/渔船|渔业|渔政|渔民/.test(t)
+ const mixed=/(?:12|十二)分.*(?:15|十五)分|(?:15|十五)分.*(?:12|十二)分/.test(t)
+ const annual=crew&&/(?:12|十二|14|十四|15|十五)分(?!钟|之|贝)/.test(t)
+ if(fishery&&(points||annual||/清零|扣证|满分|复核|[0-9一二三四五六七八九十]+分(?!钟|之|贝)/.test(t))){
+    if(/内陆|内河|内湖|淡水|湖泊/.test(t)||/第\d+条|办法|标准|条文|文号/.test(t))return [fishLaw]
+    if(mixed)return [fisherId,cycleId,fishLaw]
+    return [fisherId,fishLaw]
+ }
+ if((mixed||annual||points)&&/(?:^|[^0-9])(?:12|十二)分(?!钟|贝|之)/.test(t)&&!/办法|文号|第\d+条/.test(t))return /游艇|引航|客轮|商船|集装箱船|货轮/.test(t)?[cycleId,intro]:[cycleId,fisherId,intro]
+ if(/罚款减免|超市积分|手机积分|信用分/.test(t))return
+ if(!points&&!annual&&!certificates&&!(dates&&paperwork)&&!/海船员.*(600|95)号|电子(?:适任)?证书.{0,5}(限制|被扣|扣留)|船员.{0,6}(?:法规培训|满分考试|满分培训|法规学习|满分复考)/.test(t))return
  const old=/2015|600号|旧版|老版|2026年(?!版|修订|发布|印发|第?95号)/.test(t)&&!/2026年版/.test(t)
- const newer=/2027|新版|新规|2026(?:年)?版|95号|2026.*95|电子(?:适任)?证书/.test(t)
+ const newer=/2027|新版|新规|2026(?:年)?(?:版|发布|印发|修订|公布|新修)|95号|2026.*95|电子(?:适任)?证书/.test(t)
  const version=newer?later:old?earlier:null
- // 1 January 2027, China Standard Time. Keep both editions accessible in either period.
  const editions=newPointsInEffect()?[later,earlier]:[earlier,later]
  const numbers=[...t.matchAll(/第(\d+)条/g)].map(m=>m[1])
  if(numbers.length){
-   const candidates=version?[version]:editions
+   const ambiguous=/2026年(?:中华人民共和|船员|海员|的|第)/.test(t)&&!/年版|生效|施行|实施|发布|旧版|新版|95号|600号/.test(t)
+   const candidates=ambiguous?[earlier,later]:version?[version]:editions
    return candidates.filter(id=>numbers.every(n=>provision(lookup(id),n)>=0))
  }
- if(/新旧|新老|对比|对照|变化|区别|差别|改了什么|两个版本|两版|旧版.*新版|新版.*旧版/.test(t))return ['ask-crew-changes',...editions,intro]
+ if(/(?:两次|2次|一次|1次).{0,3}(?:4|8|四|八)分/.test(t)&&/8分|八分/.test(t)&&/4分|四分/.test(t))return [study,later,intro]
+ if(/新旧|新老|对比|对照|变化|区别|差别|改了什么|两个版本|两版|旧版.*新版|新版.*旧版/.test(t)&&!/(?:14|十四).*(?:15|十五)分/.test(t))return [compare,...editions,intro]
+ if(certificates)return dates?[cycleId,compare,noticeId,later]:[compare,noticeId,later]
+ if(/(?:15|十五)分/.test(t)&&/减分|消分|销分|学法/.test(t)&&!/未满|没有满|不满|不足|没到|没满|未达到/.test(t))return [intro,study,cycleId,...editions]
+ if((dates||/记分日期|记分告知书|记分通知书|(?:14|十四)分.{0,6}(?:15|十五)分/.test(t))&&!/海船员|第\d+条|文号|第?95号|600号/.test(t)){
+   if(!version||/跨年|明年|清零|周期|算在|哪年|重置|违章|告知书|通知书|记分日期|处理|怎么办|如何|怎么|满.*分/.test(t))return [cycleId,intro,...editions,noticeId]
+ }
+ if(/过年|明年|来年|次年|第二年|哪一年|重新起算|清掉/.test(t)&&!/办法|文号/.test(t))return [cycleId,intro,...editions]
+ if(/报名|注册地|发证地|签发地|满分考试|复考|补考|再考|满分培训|法规培训|考核没过|再申请|满分学习|没通过|考不过|考试不合格/.test(t)&&!/减分|学法/.test(t))return [intro,compare,...editions,noticeId]
+ if(/减分|学法|消分|销分|单次|一次.{0,3}(8|八)分/.test(t)&&!/海船员|95号|600号/.test(t))return [study,later,intro]
+ if(/记分办法/.test(t)&&/游艇|引航员|适用谁|哪些人|适用范围/.test(t))return version?[version]:editions
  if(version)return [version,...(version===earlier?[intro]:[study,intro])]
- if(/减分|学法|单次|一次.{0,3}(8|八)分/.test(t))return [study,later,intro]
  if(/办法|海船员|规定/.test(t))return [...editions,intro]
  return [intro,...editions,study]
 }
+function portalMatches(t){
+ if(/事故|法院|第\d+条|条例|办法|规定|判决|工资|欠薪|诉讼/.test(t))return
+ if(/综合服务(?:系统|平台)|原海事系统/.test(t)||/船员电子申报|船舶检验(?:管理信息)?(?:系统|平台|入口)|船舶进出港报告|船舶登记系统|航运公司安全管理|海事一网通办|一网通办(?:登录|平台|系统)|海事通(?:pc端|电脑端|平台|系统)/.test(t)&&/下线|迁移|搬到|去哪|哪[里儿]|网址|进不去|打不开|登录|入口|怎么进|登不[上入]|上不去|登录不上/.test(t)){
+   if(/游艇/.test(t)&&/电子|证照|证书/.test(t))return ['ask-yacht-electronic','ask-service-move']
+   return ['ask-service-move']
+ }
+}
 function yachtMatches(t){
- if(!/游艇|海船员.*163号/.test(t)||/事故|法院|判决|裁判|拒赔|保险|诉讼|电子海图|第\d+条|记分|扣分|求救|遇险|救援|落水|报警|船员工资|欠薪/.test(t))return
+ if(!/游艇|海船员.*163号/.test(t)||/事故|法院|判决|裁判|拒赔|保险|诉讼|电子海图|第\d+条|记分|扣分|销分|减分|消分|(?:记|扣).{0,4}(?:\d{1,2}|[一二三四五六七八九十]+)分|求救|遇险|救援|落水|报警|船员工资|欠薪/.test(t))return
  const rules='yacht-safety',cert='yacht-license',renew='ask-sz-yacht-renew',later='ask-yacht-expired',scope='ask-yacht-scope',test='ask-yacht-exam',kind='ask-yacht-type',anchor='ask-yacht-anchor'
  if(/培训.*考试.*发证办法|游艇发证办法|游艇驾驶证管理办法|海船员.*163号/.test(t))return [cert,test,renew]
  if(/游艇安全管理规定|游艇管理规定/.test(t))return [rules,cert]
@@ -709,6 +747,10 @@ function questionMatches(q){
   if(/撞了|进水了|漏水|受伤|起火了|着火了|出事了|急需帮助|失去联系/.test(t)&&!/事故报告|案例|调查报告|复盘/.test(t))return ['ask-report','ask-sz-help']
   return
  }
+ const local=navigationTopic(t)
+ if(local!==undefined)return local<0?[]:[localRule]
+ const portal=portalMatches(t)
+ if(portal)return portal
  const routed=readerIntent(q)
  if(routed?.ids)return routed.ids
  const yacht=yachtMatches(t)
@@ -832,12 +874,13 @@ const quickHelp='<a class="match" href="#/help"><span class="tag past">求助</s
 function serviceHit(q,wide=false){
  const pay=payQuery(q)&&!crewTopic(q)
  const distress=urgentQuery(q)
- const adminRequest=pay||/工资单|工资条|工资明细|月薪账目|船上投诉/.test(clean(q))
+ const adminRequest=pay||(!/报警/.test(q)&&/记分|扣分|减分|学法|记了.{0,4}分|扣了.{0,4}分|渔政.*分/.test(clean(q)))||/工资单|工资条|工资明细|月薪账目|船上投诉/.test(clean(q))
  if(distress&&(!adminRequest||urgentQuery(clean(q).replace(/求助|报警/g,''))))return wide?`<a href="#/help" class="alarm">${artIcon('buoy')} 中国大陆水上遇险求救　<b>12395</b><span>查看报警提示</span></a>`:quickHelp
  if(pay&&!courtQuery(q)&&!/渔船|渔业船|外籍船|外国船|内河|外轮/.test(q)){
    const url=path(lookup('ask-sz-crew-pay'))
    return `<a class="${wide?'alarm serviceHit':'match'}" href="${url}"><span class="tag">船员权益</span>深圳咨询电话与办事窗口</a>`
  }
+ if(navigationTopic(clean(q))!==undefined)return ""
  const guided=readerIntent(q)
  if(guided?.href)return intentLink(guided,wide)
  const option=[
@@ -988,15 +1031,17 @@ function listing(){
  input.addEventListener('compositionend',()=>{if(compact.matches&&window.scrollY&&input.getBoundingClientRect().top<0)window.scrollTo(0,0);refilter()})
  for(let b of $$('[data-filter]'))b.onclick=()=>{f=b.dataset.filter;for(let a of $$('[data-filter]'))a.setAttribute('aria-pressed',a===b);refilter()}
  if(isCase){$('#area').onchange=e=>{a=e.target.value;refilter()};$('#sort').onchange=e=>{sort=e.target.value;refilter()}}
+ refreshEditions=refresh
  refresh();
 }
 const topicLink=t=>`<a class="keyword" href="#/search?q=${encodeURIComponent(t)}">${html(t)}</a>`
-function source(c){return c.url?`<aside class="box source">${c.sz?`<h3>查阅提示</h3>`:`<h3>资料来源</h3><p>${html(c.source)}</p>${ext(c.url,c.date?'查阅事故资料':c.id==='ship-cleaning'?'查阅标准信息':c.category.startsWith('国际')?'查阅官方资料':'阅读法规原文','primary')}`}${sourceExtras(c)}${c.extra&&c.id!=='sz-navigation'?ext(c.extra[1],html(c.extra[0]),'altlink'):''}${c.id==='mlc'?ext(orgLinks[10][1],'外交部条约库 · 缔约信息','altlink'):''}<small>${c.id==='mlc'?'首个链接为历史参考。含 2022 年修正案的中文本在国际劳工组织网站，部分网络可能限制访问。':c.name?'条文要点为中文导读。适用版本、修正案及施行日期请以正式文件为准。':'经过据公开资料整理。复盘问题和延伸阅读用于学习，不代表调查结论或责任认定。'}</small></aside>`:'<aside class="box"><h3>教学情景</h3><p>由原库练习材料改编，用于讨论。情节与船名不作为真实事故记录。</p></aside>'}
+function source(c){return c.url?`<aside class="box source">${c.sz?`<h3>查阅提示</h3>`:`<h3>资料来源</h3><p>${html(c.source)}</p>${ext(c.startPage?c.url+'#page='+c.startPage:c.url,c.date?'查阅事故资料':c.id==='ship-cleaning'?'查阅标准信息':c.category.startsWith('国际')?'查阅官方资料':'阅读法规原文','primary')}`}${sourceExtras(c)}${c.extra&&c.id!=='sz-navigation'?ext(c.extra[1],html(c.extra[0]),'altlink'):''}${c.id==='mlc'?ext(orgLinks[10][1],'外交部条约库 · 缔约信息','altlink'):''}<small>${c.id==='mlc'?'首个链接为历史参考。含 2022 年修正案的中文本在国际劳工组织网站，部分网络可能限制访问。':c.name?'条文要点为中文导读。适用版本、修正案及施行日期请以正式文件为准。':'经过据公开资料整理。复盘问题和延伸阅读用于学习，不代表调查结论或责任认定。'}</small></aside>`:'<aside class="box"><h3>教学情景</h3><p>由原库练习材料改编，用于讨论。情节与船名不作为真实事故记录。</p></aside>'}
 function passage(c,t,s,i,selected){
  const page=c.pointPages?.[i]
  const locate=page?ext(c.url+'#page='+page,'原文第 '+page+' 页','under originalPage'):''
+ const continuation=c.continued?.[i]
  const active=i===selected
- return `<section${active?' class="located" id="located" tabindex="-1" aria-labelledby="locatedHeading"':''}><h3${active?' id="locatedHeading"':''}>${active?`<small class="inLaw">${html(c.name)}</small>`:''}${html(t)}</h3>${active?applicability(c,true):''}<p>${html(s)}</p>${locate}${active?`<a class="under" href="${path(c)}">回到法规开头</a>`:''}</section>`
+ return `<section${active?' class="located" id="located" tabindex="-1" aria-labelledby="locatedHeading"':''}><h3${active?' id="locatedHeading"':''}>${active?`<small class="inLaw">${html(c.name)}</small>`:''}${html(t)}</h3>${active?applicability(c,true):''}${provisionBody(c,s,i+1)}${active?waterIndex(c,Number(params.get('article'))):''}${locate}${continuation?ext(c.url+'#page='+continuation,'续文第 '+continuation+' 页','under nextPage'):''}${active?`<a class="under" href="${path(c)}">回到法规开头</a>`:''}</section>`
 }
 function detail(c){
  if(!c)return missing()
@@ -1012,8 +1057,8 @@ function detail(c){
  <div class="breadcrumbs"><a href="#/home">首页</a> / <a href="#/${parent}">${titles[parent]}</a></div>
  <div class="detailGrid"><article class="box text">
  <div class="detailTop"><div class="labels">${badge(c)}${stamp(c)}${isLaw?html(c.version):c.sim?'模拟练习':metadata(c)}</div><div class="tools">${fav(c)}<button data-action="copy" aria-label="复制链接" title="复制链接">${icon('copy',18)}</button><button data-action="print" aria-label="打印" title="打印">${icon('print')}</button></div></div>
- <h1>${html(c.name||c.title)}</h1><p class="origin">${html(c.agency||c.location)}${c.url&&!c.sz?ext(c.url,c.date?"查看事故来源":"查看官方来源","quicksource"):""}</p>
- ${applicability(c)}${pointsNav(c)}${yachtNav(c)}${scopeText(c)}${c.id==='marine-environment-law'?'<div class="notice">本法已废止。<a href="#/law/ecology-code">查阅《中华人民共和国生态环境法典》</a></div>':''}
+ <h1>${html(c.name||c.title)}</h1><p class="origin">${html(c.agency||c.location)}${c.url&&!c.sz?ext(c.startPage?c.url+'#page='+c.startPage:c.url,c.date?"查看事故来源":"查看官方来源","quicksource"):""}</p>
+ ${applicability(c)}${crossYearLink(c)}${pointsNav(c)}${yachtNav(c)}${waterIndex(c)}${scopeText(c)}${c.id==='marine-environment-law'?'<div class="notice">本法已废止。<a href="#/law/ecology-code">查阅《中华人民共和国生态环境法典》</a></div>':''}
  <p class="abstract">${html(c.summary)}</p>
  <div class="keywords">${c.tags.map(topicLink).join('')}</div>
  <h2>${isLaw?'条文导读':c.sim?'情景经过':'事件经过'}</h2>
@@ -1078,7 +1123,9 @@ function about(){
 }
 function missing(){frame('未找到资料','该条目暂时无法打开。','<a class="primary" href="#/home">返回首页</a>')}
 function go(hash){if(location.hash===hash)render();else location.hash=hash}
+let refreshEditions
 function render(top=true){
+ refreshEditions=null
  visitPage()
  delete main.dataset.record
  if(dialog.open)dialog.close();mast.classList.remove('expanded');
@@ -1220,7 +1267,7 @@ if(mobileReady){
  },true)
 }
 render()
-
+if(mobileReady)watchPolicyDate()
 
 function notebook(){
  const notes=catalog.filter(c=>String(getLocal('notes-'+c.id,'')).trim());
